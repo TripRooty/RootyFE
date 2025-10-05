@@ -1,0 +1,72 @@
+name: "📱 Bug (Mobile / React Native)"
+description: RN(iOS/Android) 버그 리포트
+title: "[Mobile-Bug] "
+labels: ["bug", "mobile", "triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 요약
+      placeholder: 예) 일정 생성 후 목록이 갱신되지 않음(iOS만)
+    validations: { required: true }
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 절차
+      value: |
+        1) 앱: v1.2.0(빌드 102)
+        2) 탭: Plan → Add
+        3) 저장 후 목록 화면으로 이동하면 반영 안 됨
+    validations: { required: true }
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+      placeholder: 저장 즉시 목록 최상단에 추가 + 토스트
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 플랫폼
+      multiple: true
+      options: ["iOS", "Android"]
+    validations: { required: true }
+
+  - type: textarea
+    id: device
+    attributes:
+      label: 디바이스/OS/앱 버전
+      placeholder: |
+        iPhone 13 / iOS 17.5 / 앱 1.2.0(102)
+        Galaxy S22 / Android 14 / 앱 1.2.0(102)
+
+  - type: checkboxes
+    id: buildtype
+    attributes:
+      label: 빌드 타입
+      options:
+        - label: Debug (Metro 연결)
+        - label: Release
+        - label: EAS/CI 빌드
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 로그/크래시
+      description: Xcode/Android Studio 로그, Sentry 링크, stacktrace
+      render: shell
+      placeholder: |
+        iOS: Xcode 로그
+        Android: logcat
+        OTA: CodePush 배포 버전
+
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 사전 체크
+      options:
+        - label: 앱 삭제 후 재설치해도 재현됨
+        - label: OTA(코드푸시) 최신 버전 적용 상태
+        - label: 네트워크/권한(알림/위치) 허용 확인

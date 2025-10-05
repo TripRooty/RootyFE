@@ -1,0 +1,48 @@
+name: "✨ Feature (Frontend)"
+description: UI/UX, 컴포넌트, 화면/네비게이션, 이벤트 트래킹 등
+title: "[Feat] "
+labels: ["enhancement", "frontend"]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: 배경/문제 정의
+      placeholder: 어떤 사용자 문제를 해결하나요?
+    validations: { required: true }
+
+  - type: textarea
+    id: spec
+    attributes:
+      label: 제안 내용
+      placeholder: |
+        - 화면/라우트: /plan/[id]/edit
+        - 컴포넌트: DateRangePicker(웹/모바일 공용?)
+        - 상태관리: zustand store 구조
+        - 접근성: 키보드 포커스, 스크린리더 라벨
+        - 이벤트: Amplitude/ GA / Sentry 태깅 포인트
+        - 디자인: Figma 링크
+    validations: { required: true }
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 기준(DoD)
+      placeholder: |
+        - [ ] 스토리북/스토리 작성
+        - [ ] 단위 테스트(React Testing Library/Jest)
+        - [ ] Detox(E2E) 시나리오 1개 이상(RN)
+        - [ ] i18n 적용 및 한/중/영 문구 확인
+        - [ ] 성능 지표(web-vitals/초기 렌더)
+        - [ ] 문서/릴리즈노트 갱신
+    validations: { required: true }
+
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: 영향 영역
+      options:
+        - label: 디자인 토큰/테마
+        - label: 라우팅/네비게이션 구조
+        - label: 네이티브 권한(카메라/위치/알림)
+        - label: 번들 사이즈/이미지 최적화
+        - label: OTA/릴리즈 플로우

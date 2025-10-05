@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🎨 Figma / 디자인 시스템
+    url: https://example.com/figma
+    about: 디자인 파일, 컴포넌트 가이드
+  - name: 📕 프론트엔드 위키
+    url: https://example.com/wiki
+    about: 브랜치 전략, 커밋 컨벤션, 릴리즈/OTA 규칙
