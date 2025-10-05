@@ -1,0 +1,79 @@
+name: "🐞 Bug (Web / React + TS)"
+description: 웹(브라우저) 버그 리포트
+title: "[Web-Bug] "
+labels: ["bug", "web", "triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 요약
+      placeholder: 예) /plan/[id] 상세에서 일정 삭제 시 500과 함께 UI freeze
+    validations: { required: true }
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 절차
+      value: |
+        1) 경로: /plan/123
+        2) 버튼: '일정 삭제'
+        3) 결과: 스피너 무한 로딩
+    validations: { required: true }
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+      placeholder: 정상 완료 토스트 + 목록에서 제거
+    validations: { required: true }
+
+  - type: input
+    id: route
+    attributes:
+      label: 화면/라우트
+      placeholder: /plan/[id]
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: 브라우저
+      multiple: true
+      options: ["Chrome", "Safari", "Firefox", "Edge", "Mobile Safari", "Mobile Chrome"]
+    validations: { required: true }
+
+  - type: input
+    id: versions
+    attributes:
+      label: 환경 / 버전
+      placeholder: |
+        App ver: web 1.3.2 / Node 20 / Next 14
+        OS: macOS 14.6, iOS 17.6, Windows 11
+        브라우저: Chrome 128
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 영향 범위
+      options:
+        - label: 접근성(a11y)
+        - label: 반응형 레이아웃
+        - label: 성능(렌더/메모리)
+        - label: i18n/문구
+        - label: 상태관리(zustand/redux)
+        - label: 네트워크(CORS/캐시)
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 콘솔/네트워크 로그
+      description: devtools 콘솔, network 탭 스크린샷/텍스트
+      render: shell
+
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 사전 체크
+      options:
+        - label: 하드 리로드 및 캐시 비움 후 재현됨
+        - label: 다른 브라우저에서도 재현됨
+        - label: 최신 develop 빌드에서 재현됨
