@@ -1,2 +1,0 @@
-# RootyFE
-Rooty's Frontend
