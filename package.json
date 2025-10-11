@@ -55,5 +55,10 @@
     "tailwindcss": "^3.4.17",
     "typescript": "~5.9.2"
   },
+<<<<<<< HEAD
+=======
+  "main": "expo-router/entry",
+  "packageManager": "npm@11.6.0",
+>>>>>>> d334a08 (feat : 헤더 및 메뉴 구현)
   "private": true
 }
