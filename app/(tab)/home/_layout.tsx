@@ -1,11 +1,13 @@
 // app/(tab)/home/_layout.tsx
 import { Stack } from 'expo-router';
-
 export default function HomeStack() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      {/* 필요 시 개별 화면 옵션도 가능 */}
-      {/* <Stack.Screen name="index" options={{ headerShown: false }} /> */}
-    </Stack>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        gestureEnabled: true,
+        fullScreenGestureEnabled: true, // iOS 전용: 화면 어디서든 스와이프
+      }}
+    />
   );
 }

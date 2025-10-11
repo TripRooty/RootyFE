@@ -3,40 +3,52 @@ import React from 'react';
 import { View, Text, Pressable, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, Link } from 'expo-router';
-import { ChevronLeft, Search as SearchIcon, User as UserIcon } from 'lucide-react-native';
-import { colors } from "../lib/theme";
+import { ChevronLeft, User as UserIcon } from 'lucide-react-native';
+import { colors } from '../lib/theme';
+import SearchBar from '../components/SearchBar';
 
 type HeaderProps = {
   variant?: 'home' | 'title' | 'search';
   title?: string;
+  /** title 색상을 고릅니다: 'brand' = 파란색(홈 로고 스타일), 'dark' = 검정 */
+  titleTone?: 'brand' | 'dark';
   showBack?: boolean;
   backHref?: string;
   right?: React.ReactNode;
-  gradient?: boolean;
+  searchValue?: string;
+  onChangeSearch?: (t: string) => void;
+  onSubmitSearch?: (t: string) => void;
   placeholder?: string;
-  onSearchPress?: () => void;
 };
 
 export default function Header({
   variant = 'home',
   title,
+  titleTone = 'brand', // 기본은 파란색 브랜드 톤
   showBack = false,
   backHref,
   right,
+  searchValue,
+  onChangeSearch,
+  onSubmitSearch,
   placeholder = '목적지 또는 여행 루트를 검색하세요',
-  onSearchPress,
 }: HeaderProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
   const handleBack = () => (backHref ? router.replace(backHref) : router.back());
 
-  // iOS에서는 insets.top에서 24px 정도 덜 주어 여백 축소, 최소 8px은 보장
   const topPad = Platform.select({
     ios: Math.max(2, insets.top - 90),
     android: Math.max(8, insets.top - 8),
-    default: 8, // web
+    default: 8,
   });
+
+  // 홈 로고와 동일한 타이틀 스타일(폰트/사이즈), 색상만 토글
+  const titleClass =
+    titleTone === 'brand'
+      ? 'font-paperBold text-[24px] leading-[30px] text-point'
+      : 'font-paperXBold text-[24px] leading-[30px] text-rooty-900';
 
   return (
     <SafeAreaView
@@ -62,9 +74,8 @@ export default function Header({
                 TripRooty
               </Text>
             )}
-            {variant === 'title' && (
-              <Text className="font-paperSemiBold text-[18px] text-[#111827]">{title}</Text>
-            )}
+
+            {variant === 'title' && !!title && <Text className={titleClass}>{title}</Text>}
           </View>
 
           <View className="h-10 min-w-[40px] items-end justify-center">
@@ -79,12 +90,14 @@ export default function Header({
         </View>
 
         {(variant === 'home' || variant === 'search') && (
-          <Pressable
-            onPress={onSearchPress ?? (() => router.push('/search'))}
-            className="mt-3 h-11 flex-row items-center gap-2 rounded-2xl border border-[#C2C2C2] bg-white px-3">
-            <SearchIcon size={18} color="#999999" />
-            <Text className="font-paper text-[14px] text-[#999999]">{placeholder}</Text>
-          </Pressable>
+          <SearchBar
+            className="mt-3" // 기존과 동일 여백
+            rounded="xl" // 기존 rounded-xl
+            borderColor={colors.rooty100} // 기존 보더 컬러
+            value={searchValue}
+            onChangeText={onChangeSearch}
+            onSubmit={onSubmitSearch}
+          />
         )}
       </View>
     </SafeAreaView>

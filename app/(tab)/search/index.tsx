@@ -1,11 +1,21 @@
-// app/(tab)/add/index.tsx
-//메뉴바 표시를 위해 임시로 만듦
+// app/(tab)/search/index.tsx
 
+import React from 'react';
+import { ScrollView, View, Pressable, Text } from 'react-native';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Header from '../../Header';
+
 export default function AddPage() {
-  return (
-    <>
-      <Header variant="search" />
-    </>
-  );
+  const insets = useSafeAreaInsets();
+    return (
+      <>
+        <Header variant="home" />
+        <ScrollView
+          className="px-5"
+          contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 64 }}>
+          {/* 홈 섹션들 배치 */}
+        </ScrollView>
+      </>
+    );
 }
