@@ -54,7 +54,7 @@ export default function Header({
     <SafeAreaView
       edges={['top', 'left', 'right']}
       style={{ paddingTop: topPad }}
-      className="border-rooty-50 border-b bg-white">
+      className="border-b border-rooty-300 bg-white">
       <View className="px-5 pb-3 pt-2">
         <View className="flex-row items-center justify-between">
           {showBack ? (
@@ -81,7 +81,7 @@ export default function Header({
           <View className="h-10 min-w-[40px] items-end justify-center">
             {right ?? (
               <Link href="/profile" asChild>
-                <Pressable className="bg-main-10 h-9 w-9 items-center justify-center rounded-full">
+                <Pressable className="h-9 w-9 items-center justify-center rounded-full bg-main-10">
                   <UserIcon size={18} color={colors.point} strokeWidth={2.5} />
                 </Pressable>
               </Link>
@@ -91,9 +91,9 @@ export default function Header({
 
         {(variant === 'home' || variant === 'search') && (
           <SearchBar
-            className="mt-3" // 기존과 동일 여백
-            rounded="xl" // 기존 rounded-xl
-            borderColor={colors.rooty100} // 기존 보더 컬러
+            className="mt-3"
+            rounded="xl"
+            borderColor={colors.rooty300}
             value={searchValue}
             onChangeText={onChangeSearch}
             onSubmit={onSubmitSearch}

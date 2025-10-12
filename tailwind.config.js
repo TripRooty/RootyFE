@@ -1,6 +1,12 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./App.{js,ts,tsx}', './app/**/*.{js,ts,tsx}', './app/**/**/*.{js,ts,tsx}'],
+  content: [
+    './App.{js,ts,tsx}',
+    './app/**/*.{js,ts,tsx}',
+    './app/**/**/*.{js,ts,tsx}',
+    './components/**/*.{js,ts,tsx}',
+    './components/**/**/*.{js,ts,tsx}',
+  ],
 
   presets: [require('nativewind/preset')],
   theme: {
@@ -30,6 +36,9 @@ module.exports = {
           10: '#E7EEFF',
           50: '#A8BEF6',
           100: '#3557AC',
+        },
+        scrap: {
+          100: '#FFD000',
         },
       },
     },

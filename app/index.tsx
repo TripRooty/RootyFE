@@ -35,7 +35,7 @@ export default function StartScreen() {
           <View className="w-full gap-4 px-8" style={{ paddingBottom: insets.bottom + 16 }}>
             <Pressable
               className="h-12 items-center justify-center rounded-2xl bg-point shadow"
-              onPress={() => {}} 
+              onPress={() => {router.push("/(tab)/home")}} 
             >
               <Text className="font-paperSemiBold text-[16px] text-white">시작하기</Text>
             </Pressable>

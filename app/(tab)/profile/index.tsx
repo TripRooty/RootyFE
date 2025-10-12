@@ -6,7 +6,7 @@ import Header from '../../Header';
 import { Settings } from 'lucide-react-native';
 import { colors } from '../../../lib/theme';
 
-export default function AddPage() {
+export default function ProfilePage() {
   const insets = useSafeAreaInsets();
 
   const SettingsBtn = (
