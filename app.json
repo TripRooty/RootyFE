@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.triprooty.app",
+      "config": {
+        "googleMapsApiKey": "$(IOS_GOOGLE_MAPS_KEY)"
+      }
     },
     "android": {
       "adaptiveIcon": {
