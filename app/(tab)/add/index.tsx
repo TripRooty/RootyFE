@@ -1,45 +1,22 @@
-// // app/(tab)/add/index.tsx
-// //메뉴바 표시를 위해 임시로 만듦
-// import React from 'react';
-// import { ScrollView, Pressable, Text } from 'react-native';
-// import Header from '../../Header';
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// TODO : 웹 검색에서 목적지 선택시 에러 수정(검색은 잘 나옴)
+// TODO : 앱 검색 되게 하고, 구글 키 연동이 성공했는지 확인하기
 
-// export default function AddPage() {
-//   const insets = useSafeAreaInsets();
-
-//   const NextButton = (
-//     <Pressable
-//       onPress={() => {
-//       }}
-//       className="h-9 items-center justify-center rounded-xl bg-point px-4">
-//       <Text className="font-paperSemiBold text-[14px] text-white">다음</Text>
-//     </Pressable>
-//   );
-
-//   return (
-//     <>
-//       <Header
-//         variant="title" //헤더 타입
-//         title="여행 루트 만들기"
-//         titleTone="brand" //제목 색상
-//         right={NextButton}
-//         showBack={false}
-//       />
-//       <ScrollView
-//         className="px-5"
-//         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 64 }}>
-//         {/* 폼/지도/목적지 리스트 등 */}
-//       </ScrollView>
-//     </>
-//   );
-// }
-// // app/(tab)/add/index.tsx
-import React, { useMemo, useRef, useState, ReactNode } from 'react';
-import { ScrollView, Pressable, Text, View, TextInput, Modal, FlatList, TouchableOpacity, Platform } from 'react-native';
-import Header from '../../Header';
-import type { TextInputProps } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// app/(tab)/add/index.tsx
+import React, { useMemo, useRef, useState, ReactNode } from "react";
+import {
+  ScrollView,
+  Pressable,
+  Text,
+  View,
+  TextInput,
+  Modal,
+  FlatList,
+  TouchableOpacity,
+  Platform,
+} from "react-native";
+import Header from "../../Header";
+import type { TextInputProps } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   MapView,
   Marker,
@@ -48,12 +25,16 @@ import {
   PROVIDER_GOOGLE,
 } from "../../../components/map/MapUnified";
 
-
-import DateTimePicker from '@react-native-community/datetimepicker';
-
+import DateTimePicker from "@react-native-community/datetimepicker";
 
 type LatLng = { lat: number; lng: number };
-type Destination = { id: string; name: string; address?: string; location: LatLng; order: number; };
+type Destination = {
+  id: string;
+  name: string;
+  address?: string;
+  location: LatLng;
+  order: number;
+};
 type TripDraft = {
   title: string;
   description: string;
@@ -62,21 +43,53 @@ type TripDraft = {
   destinations: Destination[];
 };
 
+const DEBUG_MAP = true;
+
+const MOCK_DESTS: Destination[] = [
+  {
+    id: "d1",
+    name: "오사카 성",
+    address: "Osaka Castle",
+    location: { lat: 34.687315, lng: 135.525904 },
+    order: 1,
+  },
+  {
+    id: "d2",
+    name: "도톤보리",
+    address: "Dotonbori",
+    location: { lat: 34.668722, lng: 135.501297 },
+    order: 2,
+  },
+  {
+    id: "d3",
+    name: "유니버설 스튜디오 재팬",
+    address: "USJ",
+    location: { lat: 34.665442, lng: 135.432338 },
+    order: 3,
+  },
+];
+
+const IOS_PLACES_KEY = process.env.EXPO_PUBLIC_IOS_PLACES_KEY;
 const GOOGLE_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY;
+const IOS_BUNDLE_ID = "com.TripRooty.app"; // app.config의 bundleIdentifier와 동일해야 함
 
 export default function AddPage() {
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<TripDraft>({
-    title: '',
-    description: '',
+    title: "",
+    description: "",
     startDate: null,
     endDate: null,
-    destinations: [],
+    destinations: DEBUG_MAP ? MOCK_DESTS : [],
   });
 
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const canNext = draft.title.trim().length > 0 && draft.startDate && draft.endDate && draft.destinations.length > 0;
+  const canNext =
+    draft.title.trim().length > 0 &&
+    draft.startDate &&
+    draft.endDate &&
+    draft.destinations.length > 0;
 
   const NextButton = (
     <Pressable
@@ -85,14 +98,16 @@ export default function AddPage() {
         // TODO: 다음 단계 라우팅 or 저장
         // router.push('/(tab)/add/confirm') 같은 식
       }}
-      className={`h-9 items-center justify-center rounded-xl px-4 ${canNext ? 'bg-point' : 'bg-muted-foreground/30'}`}>
+      className={`h-9 items-center justify-center rounded-xl px-4 ${canNext ? "bg-point" : "bg-muted-foreground/30"}`}
+    >
       <Text className="font-paperSemiBold text-[14px] text-white">다음</Text>
     </Pressable>
   );
 
   const handleRemove = (id: string) => {
-    setDraft(prev => {
-      const remained = prev.destinations.filter(d => d.id !== id)
+    setDraft((prev) => {
+      const remained = prev.destinations
+        .filter((d) => d.id !== id)
         .map((d, i) => ({ ...d, order: i + 1 })); // order 재정렬
       return { ...prev, destinations: remained };
     });
@@ -109,14 +124,19 @@ export default function AddPage() {
       />
       <ScrollView
         className="px-5"
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 64 }}>
+        contentContainerStyle={{
+          paddingBottom: Math.max(insets.bottom, 16) + 64,
+        }}
+      >
         {/* 1) 기본 폼 */}
         <Card>
           <Label>여행 제목</Label>
           <Input
             placeholder="예 : 오사카 여름 여행"
             value={draft.title}
-            onChangeText={(t: string) => setDraft((prev) => ({ ...prev, title: t }))}
+            onChangeText={(t: string) =>
+              setDraft((prev) => ({ ...prev, title: t }))
+            }
           />
 
           <Label className="mt-3">설명</Label>
@@ -124,7 +144,9 @@ export default function AddPage() {
             placeholder="여행 루트에 대해 설명하세요."
             multiline
             value={draft.description}
-            onChangeText={(t: string) => setDraft((prev) => ({ ...prev, description: t }))}
+            onChangeText={(t: string) =>
+              setDraft((prev) => ({ ...prev, description: t }))
+            }
           />
 
           <Label className="mt-3">여행 기간</Label>
@@ -145,10 +167,13 @@ export default function AddPage() {
         {/* 3) 목적지 리스트 */}
         <Card className="mt-5">
           <View className="mb-3 flex-row items-center justify-between">
-            <Text className="text-base font-semibold">목적지 ({draft.destinations.length})</Text>
+            <Text className="text-base font-semibold">
+              목적지 ({draft.destinations.length})
+            </Text>
             <Pressable
               onPress={() => setSearchOpen(true)}
-              className="h-8 justify-center rounded-lg bg-point px-3">
+              className="h-8 justify-center rounded-lg bg-point px-3"
+            >
               <Text className="text-sm text-white">+ 추가</Text>
             </Pressable>
           </View>
@@ -169,11 +194,15 @@ export default function AddPage() {
                   <View className="flex-1">
                     <Text className="font-medium">{item.name}</Text>
                     {!!item.address && (
-                      <Text className="text-muted-foreground mt-0.5 text-xs">{item.address}</Text>
+                      <Text className="text-muted-foreground mt-0.5 text-xs">
+                        {item.address}
+                      </Text>
                     )}
                   </View>
                   <TouchableOpacity onPress={() => handleRemove(item.id)}>
-                    <Text className="text-sm font-semibold text-red-500">삭제</Text>
+                    <Text className="text-sm font-semibold text-red-500">
+                      삭제
+                    </Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -195,7 +224,10 @@ export default function AddPage() {
                 id: place.place_id ?? String(Date.now()),
                 name: place.name,
                 address: place.formatted_address,
-                location: { lat: place.geometry.location.lat, lng: place.geometry.location.lng },
+                location: {
+                  lat: place.geometry.location.lat,
+                  lng: place.geometry.location.lng,
+                },
                 order: prev.destinations.length + 1,
               },
             ],
@@ -209,27 +241,45 @@ export default function AddPage() {
 
 /* ------------ 공용 UI(간단 버전) ------------- */
 // Card
-function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+function Card({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <View className={`rounded-2xl border border-border/60 bg-card/50 p-4 ${className}`}>
+    <View
+      className={`rounded-2xl border border-border/60 bg-card/50 p-4 ${className}`}
+    >
       {children}
     </View>
   );
 }
 
 // Label
-function Label({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <Text className={`mb-2 text-sm font-semibold ${className}`}>{children}</Text>;
+function Label({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Text className={`mb-2 text-sm font-semibold ${className}`}>
+      {children}
+    </Text>
+  );
 }
 
 // Input (RN TextInput을 얇게 감싸서 className 유지)
 type InputProps = TextInputProps & { className?: string };
-function Input({ className = '', ...props }: InputProps) {
+function Input({ className = "", ...props }: InputProps) {
   return (
     <TextInput
       {...props}
-      className={`rounded-xl border border-border/60 bg-background px-3 py-2 text-[14px] ${props.multiline ? 'min-h-[72px]' : ''} ${className}`}
-      placeholderTextColor={'#9aa0a6'}
+      className={`rounded-xl border border-border/60 bg-background px-3 py-2 text-[14px] ${props.multiline ? "min-h-[72px]" : ""} ${className}`}
+      placeholderTextColor={"#9aa0a6"}
     />
   );
 }
@@ -256,20 +306,28 @@ function DateRangePicker({
 
   return (
     <View className="flex-row gap-2">
-      <Pressable onPress={() => setShowStart(true)} className="flex-1 rounded-xl border border-border/60 px-3 py-2">
+      <Pressable
+        onPress={() => setShowStart(true)}
+        className="flex-1 rounded-xl border border-border/60 px-3 py-2"
+      >
         <Text className="text-[14px] text-foreground">
-          {start ? start.toLocaleDateString() : '여행 날짜를 선택하세요.'}
+          {start ? start.toLocaleDateString() : "여행 날짜를 선택하세요."}
         </Text>
       </Pressable>
-      <Pressable onPress={() => setShowEnd(true)} className="flex-1 rounded-xl border border-border/60 px-3 py-2">
-        <Text className="text-[14px] text-foreground">{end ? end.toLocaleDateString() : '마지막 날'}</Text>
+      <Pressable
+        onPress={() => setShowEnd(true)}
+        className="flex-1 rounded-xl border border-border/60 px-3 py-2"
+      >
+        <Text className="text-[14px] text-foreground">
+          {end ? end.toLocaleDateString() : "마지막 날"}
+        </Text>
       </Pressable>
 
       {showStart && (
         <DateTimePicker
           value={start ?? new Date()}
           mode="date"
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
+          display={Platform.OS === "ios" ? "inline" : "default"}
           onChange={(_, d) => {
             setShowStart(false);
             onChange(d ?? null, end ?? null);
@@ -280,7 +338,7 @@ function DateRangePicker({
         <DateTimePicker
           value={end ?? new Date()}
           mode="date"
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
+          display={Platform.OS === "ios" ? "inline" : "default"}
           onChange={(_, d) => {
             setShowEnd(false);
             onChange(start ?? null, d ?? null);
@@ -303,16 +361,18 @@ function TripMap({ destinations }: { destinations: Destination[] }) {
         longitudeDelta: 0.15,
       };
     }
-    const lats = destinations.map(d => d.location.lat);
-    const lngs = destinations.map(d => d.location.lng);
-    const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-    const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+    const lats = destinations.map((d) => d.location.lat);
+    const lngs = destinations.map((d) => d.location.lng);
+    const minLat = Math.min(...lats),
+      maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs),
+      maxLng = Math.max(...lngs);
     const pad = 0.02;
     return {
       latitude: (minLat + maxLat) / 2,
       longitude: (minLng + maxLng) / 2,
-      latitudeDelta: Math.max(0.05, (maxLat - minLat) + pad),
-      longitudeDelta: Math.max(0.05, (maxLng - minLng) + pad),
+      latitudeDelta: Math.max(0.05, maxLat - minLat + pad),
+      longitudeDelta: Math.max(0.05, maxLng - minLng + pad),
     };
   }, [destinations]);
 
@@ -348,6 +408,7 @@ function TripMap({ destinations }: { destinations: Destination[] }) {
 }
 
 /* ------------ 장소 검색 모달(Google Places Text Search) ------------- */
+/* ------------ 장소 검색 모달(프록시 없이: iOS=Places v1, Web=기존) ------------- */
 function PlaceSearchModal({
   visible,
   onClose,
@@ -357,44 +418,161 @@ function PlaceSearchModal({
   onClose: () => void;
   onPick: (place: any) => void;
 }) {
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState("");
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
 
   const search = async (text: string) => {
     setQ(text);
-    if (!text.trim()) {
-      setResults([]);
-      return;
-    }
-    // 간단화를 위해 Text Search 사용(geometry 포함)
+    if (!text.trim()) return setResults([]);
+
+    setLoading(true);
     try {
-      setLoading(true);
-      const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(
-        text
-      )}&language=ko&key=${GOOGLE_KEY}`;
-      const res = await fetch(url);
-      const json = await res.json();
-      setResults(json.results ?? []);
+      if (Platform.OS === "web") {
+        // ✅ 웹: 기존 vis.gl + PlacesService 그대로 사용
+        const g = (window as any).google;
+        if (!g?.maps?.places) {
+          setResults([]);
+          return;
+        }
+        const svc = new g.maps.places.PlacesService(
+          document.createElement("div")
+        );
+        const req = { query: text, language: "ko" };
+        await new Promise<void>((resolve) => {
+          svc.textSearch(req, (res: any[] = [], status: string) => {
+            if (status === g.maps.places.PlacesServiceStatus.OK) {
+              const normalized = res.map((r: any) => ({
+                place_id: r.place_id,
+                name: r.name,
+                formatted_address: r.formatted_address,
+                geometry: {
+                  location: {
+                    lat:
+                      typeof r?.geometry?.location?.lat === "function"
+                        ? r.geometry.location.lat()
+                        : r?.geometry?.location?.lat,
+                    lng:
+                      typeof r?.geometry?.location?.lng === "function"
+                        ? r.geometry.location.lng()
+                        : r?.geometry?.location?.lng,
+                  },
+                },
+              }));
+              setResults(normalized);
+            } else {
+              setResults([]);
+            }
+            resolve();
+          });
+        });
+      } else if (Platform.OS === "ios") {
+        // ✅ iOS: Places API (New) v1로 직접 호출 (프록시 없음)
+        //    - 키는 iOS 앱 제한(Places API(New) 허용)으로 설정
+        //    - 번들 식별자 헤더 필수
+        if (!IOS_PLACES_KEY) {
+          console.warn(
+            "GOOGLE_MAPS_API_KEY(iOS 검색키)가 비어 있어요. .env와 app.config.ts를 확인하세요."
+          );
+          setResults([]);
+          return;
+        }
+
+        const r = await fetch(
+          "https://places.googleapis.com/v1/places:searchText",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Goog-Api-Key": IOS_PLACES_KEY,
+              "X-Goog-FieldMask":
+                "places.id,places.displayName,places.formattedAddress,places.location",
+              "X-Ios-Bundle-Identifier": IOS_BUNDLE_ID,
+            },
+            body: JSON.stringify({
+              textQuery: text,
+              languageCode: "ko",
+            }),
+          }
+        );
+
+        const data = await r.json();
+        if (data.error) {
+          console.error("Places v1 error", data.error);
+          setResults([]);
+          return;
+        }
+        const normalized = (data.places ?? []).map((p: any) => ({
+          place_id: p.id,
+          name: p.displayName?.text ?? p.displayName,
+          formatted_address: p.formattedAddress,
+          geometry: {
+            location: {
+              lat: p.location?.latitude,
+              lng: p.location?.longitude,
+            },
+          },
+        }));
+        setResults(normalized);
+      } else {
+        // 🤖 Android 등은 임시로 기존 TextSearch REST 계속 사용 (원하면 나중에 v1로 전환)
+        const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(
+          text
+        )}&language=ko&key=${GOOGLE_KEY}`;
+        const r = await fetch(url);
+        const json = await r.json();
+
+        if (json.status === "OK") {
+          const normalized = (json.results ?? []).map((r: any) => ({
+            place_id: r.place_id,
+            name: r.name,
+            formatted_address: r.formatted_address,
+            geometry: {
+              location: {
+                lat: r.geometry.location.lat,
+                lng: r.geometry.location.lng,
+              },
+            },
+          }));
+          setResults(normalized);
+        } else {
+          console.error(
+            "Google Places API Error:",
+            json.status,
+            json.error_message
+          );
+          setResults([]);
+        }
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} transparent>
-      <View className="flex-1 bg-black/40">
-        <View className="mt-auto rounded-t-3xl bg-background p-4" style={{ minHeight: '65%' }}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      onRequestClose={onClose}
+      transparent
+    >
+      <View className="flex-1 bg-white">
+        <View
+          className="mt-auto rounded-t-3xl bg-background p-4"
+          style={{ minHeight: "65%" }}
+        >
           <View className="mb-3 flex-row items-center justify-between">
             <Text className="text-lg font-semibold">목적지 추가</Text>
-            <TouchableOpacity onPress={onClose}><Text className="text-[15px] text-muted-foreground">닫기</Text></TouchableOpacity>
+            <TouchableOpacity onPress={onClose}>
+              <Text className="text-[15px] text-muted-foreground">닫기</Text>
+            </TouchableOpacity>
           </View>
 
           <TextInput
             value={q}
             onChangeText={search}
             placeholder="목적지를 검색하세요…"
-            placeholderTextColor={'#9aa0a6'}
+            placeholderTextColor={"#9aa0a6"}
             className="mb-3 rounded-xl border border-border/60 bg-background px-3 py-2"
           />
 
@@ -408,20 +586,27 @@ function PlaceSearchModal({
               renderItem={({ item }) => (
                 <TouchableOpacity
                   onPress={() => onPick(item)}
-                  className="flex-row items-start gap-3 rounded-2xl border border-border/60 bg-card/50 p-3">
+                  className="flex-row items-start gap-3 rounded-2xl border border-border/60 bg-card/50 p-3"
+                >
                   <View className="h-7 w-7 items-center justify-center rounded-full bg-point/10">
                     <Text className="text-point">📍</Text>
                   </View>
                   <View className="flex-1">
                     <Text className="font-medium">{item.name}</Text>
                     {!!item.formatted_address && (
-                      <Text className="mt-0.5 text-xs text-muted-foreground">{item.formatted_address}</Text>
+                      <Text className="mt-0.5 text-xs text-muted-foreground">
+                        {item.formatted_address}
+                      </Text>
                     )}
                   </View>
                 </TouchableOpacity>
               )}
-              ListEmptyComponent={<Text className="text-sm text-muted-foreground">검색 결과가 없습니다.</Text>}
-              style={{ maxHeight: '75%' }}
+              ListEmptyComponent={
+                <Text className="text-sm text-muted-foreground">
+                  검색 결과가 없습니다.
+                </Text>
+              }
+              style={{ maxHeight: "75%" }}
             />
           )}
         </View>
@@ -429,4 +614,3 @@ function PlaceSearchModal({
     </Modal>
   );
 }
-

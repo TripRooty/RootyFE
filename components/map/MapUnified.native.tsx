@@ -1,13 +1,4 @@
-// //components/map/MapUnified.native.tsx
-// import RNMapView, {
-//   Marker,
-//   Polyline,
-//   PROVIDER_GOOGLE,
-// } from "react-native-maps";
-// export type { Region } from "react-native-maps";
-
-// export const MapView = RNMapView;
-// export { Marker, Polyline, PROVIDER_GOOGLE };
+//components/map/MapUnified.native.tsx
 import React from "react";
 import MapView, {
   Marker,
