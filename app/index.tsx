@@ -34,7 +34,7 @@ export default function StartScreen() {
           className="w-full px-8 gap-4"
           style={{ paddingBottom: insets.bottom + 16 }}
         >
-          <Link href="/auth/signup" asChild>
+          <Link href="/(tab)/home" asChild>
             <Pressable
               className="h-12 rounded-2xl items-center justify-center bg-point shadow"
               onPress={() => {}}
