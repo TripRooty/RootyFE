@@ -1,3 +1,5 @@
+// components/ui/SearchBar.tsx
+
 import React from "react";
 import { View, TextInput, Pressable, Platform } from "react-native";
 import { Search as SearchIcon, X } from "lucide-react-native";
