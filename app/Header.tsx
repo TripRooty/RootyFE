@@ -8,7 +8,7 @@ import {
 import { useRouter, Link, Href } from "expo-router";
 import { ChevronLeft, User as UserIcon } from "lucide-react-native";
 import { colors } from "../lib/theme";
-import SearchBar from "../components/SearchBar";
+import SearchBar from "../components/ui/SearchBar";
 
 type HeaderProps = {
   variant?: "home" | "title" | "search";

@@ -1,3 +1,4 @@
+// /app/(tab)/home/index.tsx
 import React, { useMemo } from 'react';
 import { View, ScrollView, Text } from 'react-native';
 import Header from '../../Header';

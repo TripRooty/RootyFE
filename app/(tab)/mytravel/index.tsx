@@ -1,43 +1,46 @@
-// app/(tab)/add/index.tsx
-import React, { useState, useCallback } from 'react';
-import { ScrollView, View, FlatList, Text } from 'react-native';
-import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Header from '../../Header';
-import TripCard, { TripCardProps } from '../../../components/TripCard';
+// /app/(tab)/travel/index.tsx
+
+import React, { useState, useCallback } from "react";
+import { ScrollView, View, FlatList, Text } from "react-native";
+import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Header from "../../Header";
+import TripCard, { TripCardProps } from "../../../components/TripCard";
 
 const MOCK: TripCardProps[] = [
   {
     coverUri:
-      'https://storage.googleapis.com/dotdot-bucket/profiles/2fe37e4d-7804-4228-8fb5-81320d56086c',
-    title: '도쿄 여행',
-    startDate: '2025-08-21', // '2025.08.21' 이나 new Date(...) 혹은 타임스탬프
-    endDate: '2025-08-23',
-    daysText: '3 days',
-    userAvatar: 'https://storage.googleapis.com/dotdot-bucket/5612843d-1bd6-4e23-bbdd-0dcb15210046',
-    userName: '닉네임',
+      "https://storage.googleapis.com/dotdot-bucket/profiles/2fe37e4d-7804-4228-8fb5-81320d56086c",
+    title: "도쿄 여행",
+    startDate: "2025-08-21", // '2025.08.21' 이나 new Date(...) 혹은 타임스탬프
+    endDate: "2025-08-23",
+    daysText: "3 days",
+    userAvatar:
+      "https://storage.googleapis.com/dotdot-bucket/5612843d-1bd6-4e23-bbdd-0dcb15210046",
+    userName: "닉네임",
     destinationsCount: 15,
     scraped: false,
   },
   {
     coverUri:
-      'https://storage.googleapis.com/dotdot-bucket/profiles/2fe37e4d-7804-4228-8fb5-81320d56086c',
-    title: '도쿄 여행',
-    startDate: '2025-08-21',
-    endDate: '2025-08-23',
-    daysText: '3 days',
-    userAvatar: 'https://storage.googleapis.com/dotdot-bucket/5612843d-1bd6-4e23-bbdd-0dcb15210046',
-    userName: '닉네임',
+      "https://storage.googleapis.com/dotdot-bucket/profiles/2fe37e4d-7804-4228-8fb5-81320d56086c",
+    title: "도쿄 여행",
+    startDate: "2025-08-21",
+    endDate: "2025-08-23",
+    daysText: "3 days",
+    userAvatar:
+      "https://storage.googleapis.com/dotdot-bucket/5612843d-1bd6-4e23-bbdd-0dcb15210046",
+    userName: "닉네임",
     destinationsCount: 15,
     scraped: false,
   },
   {
-    coverUri: '',
-    title: '오사카 3박4일',
-    startDate: '2025-08-21',
-    endDate: '2025-08-23',
-    daysText: '4 days',
-    userName: '고양이 귀여워',
+    coverUri: "",
+    title: "오사카 3박4일",
+    startDate: "2025-08-21",
+    endDate: "2025-08-23",
+    daysText: "4 days",
+    userName: "고양이 귀여워",
     destinationsCount: 12,
     scraped: true,
   },
@@ -48,7 +51,9 @@ export default function MytravelPage() {
   const [data, setData] = useState<TripCardProps[]>(MOCK);
 
   const toggleScrap = useCallback((idx: number) => {
-    setData((prev) => prev.map((it, i) => (i === idx ? { ...it, scraped: !it.scraped } : it)));
+    setData((prev) =>
+      prev.map((it, i) => (i === idx ? { ...it, scraped: !it.scraped } : it))
+    );
   }, []);
   return (
     <>
@@ -56,7 +61,7 @@ export default function MytravelPage() {
       <Header variant="home" />
 
       <FlatList
-        style={{ backgroundColor: '#fff' }}
+        style={{ backgroundColor: "#fff" }}
         contentContainerStyle={{
           paddingTop: 15,
           paddingHorizontal: 20,
