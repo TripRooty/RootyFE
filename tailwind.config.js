@@ -36,6 +36,9 @@ module.exports = {
           50: "#A8BEF6",
           100: "#3557AC",
         },
+        back:{
+          10:"#F6F7FC",
+        },
         scrap: {
           100: "#FFD000",
         },

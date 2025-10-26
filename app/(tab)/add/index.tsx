@@ -100,7 +100,7 @@ export default function AddPage() {
       />
 
       {/* TripCard 톤: 연회색 배경 */}
-      <View className="flex-1 bg-main-10/25">
+      <View className="flex-1 bg-back-10">
         <ScrollView
           className="px-5"
           contentContainerStyle={{
