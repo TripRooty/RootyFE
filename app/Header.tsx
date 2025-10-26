@@ -1,5 +1,4 @@
 // app/Header.tsx
-<<<<<<< HEAD
 import React from "react";
 import { View, Text, Pressable, Platform } from "react-native";
 import {
@@ -10,25 +9,12 @@ import { useRouter, Link, Href } from "expo-router";
 import { ChevronLeft, User as UserIcon } from "lucide-react-native";
 import { colors } from "@/lib/theme";
 import SearchBar from "@/components/ui/SearchBar";
-=======
-import React from 'react';
-import { View, Text, Pressable, Platform } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter, Link } from 'expo-router';
-import { ChevronLeft, User as UserIcon } from 'lucide-react-native';
-import { colors } from '../lib/theme';
-import SearchBar from '../components/SearchBar';
->>>>>>> ded85b9 (feat : 뒤로가기 및 헤더&메뉴바)
 
 type HeaderProps = {
   variant?: "home" | "title" | "search";
   title?: string;
   /** title 색상을 고릅니다: 'brand' = 파란색(홈 로고 스타일), 'dark' = 검정 */
-<<<<<<< HEAD
   titleTone?: "brand" | "dark";
-=======
-  titleTone?: 'brand' | 'dark';
->>>>>>> ded85b9 (feat : 뒤로가기 및 헤더&메뉴바)
   showBack?: boolean;
   backHref?: Href;
   right?: React.ReactNode;
@@ -41,22 +27,14 @@ type HeaderProps = {
 export default function Header({
   variant = "home",
   title,
-<<<<<<< HEAD
   titleTone = "brand", // 기본은 파란색 브랜드 톤
-=======
-  titleTone = 'brand', // 기본은 파란색 브랜드 톤
->>>>>>> ded85b9 (feat : 뒤로가기 및 헤더&메뉴바)
   showBack = false,
   backHref,
   right,
   searchValue,
   onChangeSearch,
   onSubmitSearch,
-<<<<<<< HEAD
   placeholder = "목적지 또는 여행 루트를 검색하세요",
-=======
-  placeholder = '목적지 또는 여행 루트를 검색하세요',
->>>>>>> ded85b9 (feat : 뒤로가기 및 헤더&메뉴바)
 }: HeaderProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
