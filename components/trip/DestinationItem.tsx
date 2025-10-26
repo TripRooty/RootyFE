@@ -16,12 +16,14 @@ export default function DestinationItem({
   return (
     <View className="flex-row items-center rounded-xl bg-main-10/50 p-3">
       <View className="mr-3 h-7 w-7 items-center justify-center rounded-full bg-point">
-        <Text className="font-bold text-white">{item.order}</Text>
+        <Text className="font-paperSemiBold text-white">{item.order}</Text>
       </View>
       <View className="flex-1 border-rooty-300">
-        <Text className="font-medium text-rooty-900">{item.name}</Text>
+        <Text className="font-paperMedium text-rooty-900">{item.name}</Text>
         {!!item.address && (
-          <Text className="mt-0.5 text-xs text-rooty-600">{item.address}</Text>
+          <Text className="mt-0.5 text-xs font-paper text-rooty-600">
+            {item.address}
+          </Text>
         )}
       </View>
       <TouchableOpacity onPress={() => onRemove(item.id)}>
