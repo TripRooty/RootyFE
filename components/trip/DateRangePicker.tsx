@@ -76,9 +76,11 @@ export default function DateRangePicker({
         onPress={openStart}
         className="flex-1 rounded-xl border border-rooty-300 bg-white px-3 py-2"
       >
-        <Text className="mb-0.5 text-[12px] text-rooty-600">첫 번째 날</Text>
+        <Text className="mb-0.5 text-[12px] font-paper text-rooty-600">
+          첫 번째 날
+        </Text>
         <Text
-          className={`text-[14px] ${start ? "text-black" : "text-rooty-300"}`}
+          className={`text-[14px] font-paper ${start ? "text-black" : "text-rooty-300"}`}
         >
           {start ? fmt(start) : "여행 날짜를 선택하세요."}
         </Text>
@@ -89,11 +91,13 @@ export default function DateRangePicker({
         onPress={openEnd}
         className="flex-1 rounded-xl border border-rooty-300 bg-white px-3 py-2"
       >
-        <Text className="mb-0.5 text-[12px] text-rooty-600">마지막 날</Text>
+        <Text className="mb-0.5 text-[12px]font-paper text-rooty-600">
+          마지막 날
+        </Text>
         <Text
-          className={`text-[14px] ${end ? "text-black" : "text-rooty-300"}`}
+          className={`text-[14px] font-paper ${end ? "text-black" : "text-rooty-300"}`}
         >
-          {end ? fmt(end) : "마지막 날"}
+          {end ? fmt(end) : "여행 날짜를 선택하세요."}
         </Text>
       </Pressable>
 

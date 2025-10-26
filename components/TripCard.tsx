@@ -1,5 +1,7 @@
-import React from 'react';
-import { View, Text, Image as RNImage, Pressable } from 'react-native';
+// components/TripCard.tsx
+
+import React from "react";
+import { View, Text, Image as RNImage, Pressable } from "react-native";
 import {
   CalendarDays,
   MapPin,
@@ -7,8 +9,8 @@ import {
   BookmarkCheck,
   Image as ImageIcon,
   User as UserIcon,
-} from 'lucide-react-native';
-import { colors } from '../lib/theme';
+} from "lucide-react-native";
+import { colors } from "@/lib/theme";
 
 type MaybeDate = Date | string | number;
 
@@ -36,14 +38,16 @@ export type TripCardProps = {
 };
 
 function formatYMD(d?: MaybeDate) {
-  if (d == null) return '';
+  if (d == null) return "";
   // 문자열이 '2025.08.21' 처럼 들어와도 Date가 파싱되도록 하이픈으로 치환
   const date =
-    typeof d === 'string' && d.includes('.') ? new Date(d.replaceAll('.', '-')) : new Date(d);
-  if (isNaN(date.getTime())) return '';
+    typeof d === "string" && d.includes(".")
+      ? new Date(d.replaceAll(".", "-"))
+      : new Date(d);
+  if (isNaN(date.getTime())) return "";
   const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
   return `${yyyy}.${mm}.${dd}`;
 }
 
@@ -69,9 +73,11 @@ export default function TripCard(props: TripCardProps) {
 
   // 최종 표기될 기간 문자열 (periodText 우선 → start/end 포맷)
   const period =
-    periodText ?? [formatYMD(startDate), formatYMD(endDate)].filter(Boolean).join(' ~ ');
+    periodText ??
+    [formatYMD(startDate), formatYMD(endDate)].filter(Boolean).join(" ~ ");
 
-  const noThumb = !coverUri || coverUri === 'basic' || coverUri === '' || thumbErr;
+  const noThumb =
+    !coverUri || coverUri === "basic" || coverUri === "" || thumbErr;
   const Thumb = () =>
     noThumb ? (
       (coverPlaceholder ?? (
@@ -88,7 +94,7 @@ export default function TripCard(props: TripCardProps) {
       />
     );
 
-  const noAvatar = !userAvatar || userAvatar === '' || avatarErr;
+  const noAvatar = !userAvatar || userAvatar === "" || avatarErr;
   const Avatar = () =>
     noAvatar ? (
       <View className="h-6 w-6 items-center justify-center rounded-full bg-main-10">
@@ -105,7 +111,8 @@ export default function TripCard(props: TripCardProps) {
   return (
     <Pressable
       onPress={onPress}
-      className="mb-2 rounded-2xl border border-rooty-300 bg-white px-3 py-4">
+      className="mb-2 rounded-2xl border border-rooty-300 bg-white px-3 py-4"
+    >
       {daysText ? (
         <View className="bg-blue-10 absolute right-3 top-3 rounded-full px-2 py-0.5">
           <Text className="font-paper text-[11px] text-point">{daysText}</Text>
@@ -115,20 +122,28 @@ export default function TripCard(props: TripCardProps) {
       <View className="flex-row gap-4">
         <Thumb />
         <View className="flex-1">
-          <Text className="mb-2 font-paperSemiBold text-[14px] text-rooty-900" numberOfLines={1}>
+          <Text
+            className="mb-2 font-paperSemiBold text-[14px] text-rooty-900"
+            numberOfLines={1}
+          >
             {title}
           </Text>
 
           <View className="mb-2 flex-row items-center gap-1">
             <CalendarDays size={14} color={colors.rooty600} />
-            <Text className="font-paper text-[12px] text-rooty-600">{period}</Text>
+            <Text className="font-paper text-[12px] text-rooty-600">
+              {period}
+            </Text>
           </View>
 
           <View className="flex-row items-start justify-between">
             <View className="flex-1">
               <View className="mb-1 flex-row items-center gap-2">
                 <Avatar />
-                <Text className="text-rooty-700 font-paper text-[12px]" numberOfLines={1}>
+                <Text
+                  className="text-rooty-700 font-paper text-[12px]"
+                  numberOfLines={1}
+                >
                   {userName}
                 </Text>
               </View>
@@ -140,7 +155,11 @@ export default function TripCard(props: TripCardProps) {
               </View>
             </View>
 
-            <Pressable onPress={onToggleScrap} hitSlop={8} className="mt-1 self-end p-1">
+            <Pressable
+              onPress={onToggleScrap}
+              hitSlop={8}
+              className="mt-1 self-end p-1"
+            >
               {scraped ? (
                 <BookmarkCheck size={18} color={colors.scrap100} />
               ) : (

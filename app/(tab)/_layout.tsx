@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs, Stack } from 'expo-router';
-import MenuBar from '../MenuBar';
+import MenuBar from '@/app/MenuBar';
 
 
 export default function TabLayout() {

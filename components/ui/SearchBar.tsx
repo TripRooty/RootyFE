@@ -1,7 +1,9 @@
+// components/ui/SearchBar.tsx
+
 import React from "react";
 import { View, TextInput, Pressable, Platform } from "react-native";
 import { Search as SearchIcon, X } from "lucide-react-native";
-import { colors } from "../../lib/theme";
+import { colors } from "@/lib/theme";
 
 type Props = {
   value?: string;

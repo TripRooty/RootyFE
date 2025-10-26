@@ -1,6 +1,6 @@
 // components/trip/PlaceSearchModal.tsx
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FlatList,
   Modal,
@@ -12,8 +12,9 @@ import {
   TouchableWithoutFeedback,
   Dimensions,
 } from "react-native";
+import SearchBar from "@/components/ui/SearchBar";
 import { MapPin } from "lucide-react-native";
-import { colors } from "../../lib/theme";
+import { colors } from "@/lib/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context"; // ✅ 추가
 
 const IOS_PLACES_KEY = process.env.EXPO_PUBLIC_IOS_PLACES_KEY;
@@ -139,6 +140,18 @@ export default function PlaceSearchModal({
       setLoading(false);
     }
   };
+  useEffect(() => {
+    const term = q.trim();
+    if (!term) {
+      setResults([]);
+      return;
+    }
+    const id = setTimeout(() => {
+      search(term); 
+    }, 200); 
+
+    return () => clearTimeout(id); 
+  }, [q]);     
   const insets = useSafeAreaInsets();
   const { height: W_HEIGHT } = Dimensions.get("window");
   const SHEET_HEIGHT = Math.round(W_HEIGHT * 0.7); // 원하는 비율로 조절 (예: 65~75%)
@@ -166,24 +179,32 @@ export default function PlaceSearchModal({
           }}
         >
           <View className="mb-3 flex-row items-center justify-between">
-            <Text className="text-lg font-semibold text-rooty-900">
+            <Text className="text-lg font-paperMedium text-rooty-900">
               목적지 추가
             </Text>
             <TouchableOpacity onPress={onClose}>
-              <Text className="text-[15px] text-rooty-600">닫기</Text>
+              <Text className="text-[15px] font-paper text-rooty-600">
+                닫기
+              </Text>
             </TouchableOpacity>
           </View>
 
-          <TextInput
+          <SearchBar
             value={q}
-            onChangeText={search}
+            onChangeText={setQ} // ✅ 입력값만 반영
+            onSubmit={(t) => search(t)} // 엔터(검색) 시 즉시 호출 유지
             placeholder="목적지를 검색하세요…"
-            placeholderTextColor="#9aa0a6"
-            className="mb-3 rounded-xl border border-rooty-300 bg-white px-3 py-2"
+            autoFocus
+            rounded="xl"
+            borderColor="#E5E7EB"
+            showClear
+            className="mb-3"
           />
 
           {loading ? (
-            <Text className="text-sm text-rooty-600">검색중…</Text>
+            <Text className="text-sm font-paperMedium text-rooty-600">
+              검색중…
+            </Text>
           ) : (
             <FlatList
               data={results}
@@ -198,11 +219,11 @@ export default function PlaceSearchModal({
                     <MapPin size={14} color={colors.point} />
                   </View>
                   <View className="flex-1">
-                    <Text className="font-medium text-rooty-900">
+                    <Text className="font-paperMedium text-rooty-900">
                       {item.name}
                     </Text>
                     {!!item.formatted_address && (
-                      <Text className="mt-0.5 text-xs text-rooty-600">
+                      <Text className="mt-0.5 text-xs font-paper text-rooty-600">
                         {item.formatted_address}
                       </Text>
                     )}
@@ -211,7 +232,7 @@ export default function PlaceSearchModal({
               )}
               style={{ maxHeight: "75%" }}
               ListEmptyComponent={
-                <Text className="text-sm text-rooty-600">
+                <Text className="text-sm font-paper text-rooty-600">
                   검색 결과가 없습니다.
                 </Text>
               }
