@@ -1,0 +1,1 @@
+export const robotoFont = { "Roboto": require("./Roboto.ttf") } as const;
