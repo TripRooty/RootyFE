@@ -12,7 +12,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from "react-native";
-import { colors } from "../../lib/theme";
+import { colors } from "@/lib/theme";
 
 type Card = {
   id: string;

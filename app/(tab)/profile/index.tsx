@@ -8,7 +8,7 @@ import {
   Image as RNImage,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Header from "../../Header";
+import Header from "@/app/Header";
 import {
   Settings,
   MapPin,
@@ -16,9 +16,9 @@ import {
   Users,
   User as UserIcon,
 } from "lucide-react-native";
-import Card from "../../../components/ui/Card";
-import { colors } from "../../../lib/theme";
-import TripCard, { TripCardProps } from "../../../components/TripCard";
+import Card from "@/components/ui/Card";
+import { colors } from "@/lib/theme";
+import TripCard, { TripCardProps } from "@/components/TripCard";
 import { router } from "expo-router";
 
 export default function ProfilePage() {

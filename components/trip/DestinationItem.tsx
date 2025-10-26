@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import type { Destination } from "../../types/trip";
+import type { Destination } from "@/types/trip";
 import { X } from "lucide-react-native";
 import { colors } from "../../lib/theme";
 

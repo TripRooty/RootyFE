@@ -7,7 +7,7 @@ import {
   Platform,
   ViewStyle,
 } from "react-native";
-import { colors } from "../../lib/theme"; // 경로 확인
+import { colors } from "@/lib/theme"; // 경로 확인
 
 type CardProps = {
   children: ReactNode;

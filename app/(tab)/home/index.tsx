@@ -1,11 +1,11 @@
 // /app/(tab)/home/index.tsx
 import React, { useMemo } from 'react';
 import { View, ScrollView, Text } from 'react-native';
-import Header from '../../Header';
+import Header from '@/app/Header';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import PopularCities from '../../../components/home/PopularCities';
-import UpcomingCarousel from '../../../components/home/UpcomingCarousel';
-import TripCard, { TripCardProps } from '../../../components/TripCard';
+import PopularCities from '@/components/home/PopularCities';
+import UpcomingCarousel from '@/components/home/UpcomingCarousel';
+import TripCard, { TripCardProps } from '@/components/TripCard';
 import { router } from 'expo-router';
 
 const UPCOMING_MOCK = [

@@ -12,9 +12,9 @@ import {
   TouchableWithoutFeedback,
   Dimensions,
 } from "react-native";
-import SearchBar from "../ui/SearchBar";
+import SearchBar from "@/components/ui/SearchBar";
 import { MapPin } from "lucide-react-native";
-import { colors } from "../../lib/theme";
+import { colors } from "@/lib/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context"; // ✅ 추가
 
 const IOS_PLACES_KEY = process.env.EXPO_PUBLIC_IOS_PLACES_KEY;
