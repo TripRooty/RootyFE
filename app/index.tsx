@@ -34,12 +34,14 @@ export default function StartScreen() {
           className="w-full px-8 gap-4"
           style={{ paddingBottom: insets.bottom + 16 }}
         >
-          <Link href="/(tab)/home" asChild>
+          <Link href="/auth/signup" asChild>
             <Pressable
               className="h-12 rounded-2xl items-center justify-center bg-point shadow"
               onPress={() => {}}
             >
-              <Text className="text-white text-[16px] font-paperSemiBold">시작하기</Text>
+              <Text className="text-white text-[16px] font-paperSemiBold">
+                시작하기
+              </Text>
             </Pressable>
           </Link>
 
@@ -48,7 +50,9 @@ export default function StartScreen() {
               className="h-12 rounded-2xl items-center justify-center bg-white border border-point shadow"
               onPress={() => {}}
             >
-              <Text className="text-[16px] text-point font-paperSemiBold">로그인 하기</Text>
+              <Text className="text-[16px] text-point font-paperSemiBold">
+                로그인 하기
+              </Text>
             </Pressable>
           </Link>
         </View>
