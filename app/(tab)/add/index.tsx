@@ -3,17 +3,17 @@
 import React, { useRef, useState } from "react";
 import { ScrollView, FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Header from "../../Header";
+import Header from "@/app//Header";
 
-import Card from "../../../components/ui/Card";
-import Label from "../../../components/ui/Label";
-import Input from "../../../components/ui/Input";
-import DateRangePicker from "../../../components/trip/DateRangePicker";
-import TripMap, { TripMapHandle } from "../../../components/trip/TripMap";
-import PlaceSearchModal from "../../../components/trip/PlaceSearchModal";
-import DestinationItem from "../../../components/trip/DestinationItem";
+import Card from "@/components/ui/Card";
+import Label from "@/components/ui/Label";
+import Input from "@/components/ui/Input";
+import DateRangePicker from "@/components/trip/DateRangePicker";
+import TripMap, { TripMapHandle } from "@/components/trip/TripMap";
+import PlaceSearchModal from "@/components/trip/PlaceSearchModal";
+import DestinationItem from "@/components/trip/DestinationItem";
 
-import type { Destination, TripDraft } from "../../../types/trip";
+import type { Destination, TripDraft } from "@/types/trip";
 
 const DEBUG_MAP = true;
 

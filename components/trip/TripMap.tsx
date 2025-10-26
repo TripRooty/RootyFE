@@ -15,8 +15,8 @@ import {
   Polyline,
   PROVIDER_GOOGLE,
   Region,
-} from "../../components/map/MapUnified";
-import type { Destination } from "../../types/trip";
+} from "@/components/map/MapUnified";
+import type { Destination } from "@/types/trip";
 
 export type TripMapHandle = {
   /** 좌표 중심으로 애니메이션 */
@@ -31,8 +31,8 @@ export default forwardRef<
   TripMapHandle,
   {
     destinations: Destination[];
-    showPolyline?: boolean; // ✅ 추가: 선 보이기/숨기기
-    selectedId?: string; // ✅ 선택 핀 강조(선택사항)
+    showPolyline?: boolean; // 추가: 선 보이기/숨기기
+    selectedId?: string; // 선택 핀 강조(선택사항)
   }
 >(function TripMap({ destinations, showPolyline = true, selectedId }, ref) {
   const computeRegion = (items: Destination[]): Region => {

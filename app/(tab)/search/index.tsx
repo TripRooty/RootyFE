@@ -3,8 +3,8 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { View, FlatList, Text, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Header from '../../Header';
-import TripCard, { TripCardProps } from '../../../components/TripCard';
+import Header from '@/app/Header';
+import TripCard, { TripCardProps } from '@/components/TripCard';
 
 const MOCK: TripCardProps[] = [
   {

@@ -4,8 +4,8 @@ import React, { useState, useCallback } from "react";
 import { ScrollView, View, FlatList, Text } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Header from "../../Header";
-import TripCard, { TripCardProps } from "../../../components/TripCard";
+import Header from "@/app/Header";
+import TripCard, { TripCardProps } from "@/components/TripCard";
 
 const MOCK: TripCardProps[] = [
   {

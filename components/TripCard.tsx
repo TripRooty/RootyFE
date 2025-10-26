@@ -10,7 +10,7 @@ import {
   Image as ImageIcon,
   User as UserIcon,
 } from "lucide-react-native";
-import { colors } from "../lib/theme";
+import { colors } from "@/lib/theme";
 
 type MaybeDate = Date | string | number;
 
