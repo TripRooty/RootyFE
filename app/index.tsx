@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Link } from "expo-router";
+import Button from "@/components/ui/Button";
 
 export default function StartScreen() {
   const insets = useSafeAreaInsets();
@@ -31,30 +32,23 @@ export default function StartScreen() {
 
         {/* 하단 버튼들 */}
         <View
-          className="w-full px-8 gap-4"
+          className="w-full px-5 gap-4"
           style={{ paddingBottom: insets.bottom + 16 }}
         >
-          <Link href="/auth/signup" asChild>
-            <Pressable
-              className="h-12 rounded-2xl items-center justify-center bg-point shadow"
-              onPress={() => {}}
-            >
-              <Text className="text-white text-[16px] font-paperSemiBold">
-                시작하기
-              </Text>
-            </Pressable>
-          </Link>
-
-          <Link href="/auth/signin" asChild>
-            <Pressable
-              className="h-12 rounded-2xl items-center justify-center bg-white border border-point shadow"
-              onPress={() => {}}
-            >
-              <Text className="text-[16px] text-point font-paperSemiBold">
-                로그인 하기
-              </Text>
-            </Pressable>
-          </Link>
+          <Button
+            title="시작하기"
+            href="/auth/signup"
+          />
+          <Button 
+            title="로그인 하기"
+            href="/auth/signin"
+            variant="outline"
+          />
+          <Button 
+            title="DEVELOPER DEMOS"
+            href="/(test)/test"
+            variant="outline"
+          />
         </View>
       </View>
     </SafeAreaView>
