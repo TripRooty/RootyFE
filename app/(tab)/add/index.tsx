@@ -177,7 +177,11 @@ export default function AddPage() {
                 ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
                 renderItem={({ item }) => (
                   <Pressable onPress={() => handleSelectDest(item.id)}>
-                    <DestinationItem item={item} onRemove={handleRemove} />
+                    <DestinationItem
+                      item={item}
+                      onRemove={handleRemove}
+                      selected={selectedId === item.id}
+                    />
                   </Pressable>
                 )}
               />
