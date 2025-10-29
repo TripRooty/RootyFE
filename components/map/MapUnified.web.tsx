@@ -6,6 +6,15 @@ import {
   Marker as GMarker,
   useMap,
 } from "@vis.gl/react-google-maps";
+import { Asset } from "expo-asset"; 
+import { colors } from "@/lib/theme"; 
+
+import BLUE_PIN_ASSET from "@/assets/images/pin_web_blue.png";
+import RED_PIN_ASSET from "@/assets/images/pin_web_red.png";
+// 로컬 이미지 → 웹에서 쓸 절대 URL
+const BLUE_PIN_URL = Asset.fromModule(BLUE_PIN_ASSET).uri;
+const RED_PIN_URL = Asset.fromModule(RED_PIN_ASSET).uri;
+
 
 export type Region = {
   latitude: number;
@@ -46,15 +55,33 @@ export const MapView = ({
 export const Marker = ({
   coordinate,
   title,
+  pinColor,
+  zIndex,
 }: {
-  coordinate: LatLng;
+  coordinate: { latitude: number; longitude: number };
   title?: string;
-}) => (
-  <GMarker
-    position={{ lat: coordinate.latitude, lng: coordinate.longitude }}
-    title={title}
-  />
-);
+  pinColor?: string; 
+  zIndex?: number;
+}) => {
+  const isRed =
+    typeof pinColor === "string" &&
+    pinColor.toLowerCase() === colors.red200.toLowerCase();
+
+  const icon: google.maps.Icon = {
+    url: isRed ? RED_PIN_URL : BLUE_PIN_URL,
+    scaledSize: new google.maps.Size(32, 32),
+    anchor: new google.maps.Point(16, 32), // 바닥 중앙
+  };
+
+  return (
+    <GMarker
+      position={{ lat: coordinate.latitude, lng: coordinate.longitude }}
+      title={title}
+      icon={icon}
+      zIndex={zIndex}
+    />
+  );
+};
 
 export type PolylineProps = {
   coordinates: LatLng[];

@@ -36,7 +36,7 @@ const styleMap: Record<ButtonVariant, Record<ButtonColor, { container: string; t
       text: "text-white"
     },
     neutral: {
-      container: "bg-rooty-200 active:bg-rooty-300",
+      container: "bg-white active:bg-rooty-300",
       text: "text-foreground disabled:opacity-80" // 텍스트만 80
     },
     danger: {
@@ -112,7 +112,7 @@ const Button = forwardRef<any, ButtonProps>(function Button(
     "flex-row items-center justify-center",
     S.h, S.px, S.radius,
     fullWidth ? "w-full" : "",
-    "shadow",               // ✅ 모든 버튼 그림자
+    "shadow-sm",               // ✅ 모든 버튼 그림자
     styles.container,       // 변형/색 조합
     className,
   ].join(" ");

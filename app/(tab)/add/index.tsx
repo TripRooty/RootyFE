@@ -12,6 +12,8 @@ import DateRangePicker from "@/components/trip/DateRangePicker";
 import TripMap, { TripMapHandle } from "@/components/trip/TripMap";
 import PlaceSearchModal from "@/components/trip/PlaceSearchModal";
 import DestinationItem from "@/components/trip/DestinationItem";
+import Button from "@/components/ui/Button";
+import { router } from "expo-router";
 
 import type { Destination, TripDraft } from "@/types/trip";
 
@@ -68,16 +70,15 @@ export default function AddPage() {
     draft.destinations.length >= 2;
 
   const NextButton = (
-    <Pressable
-      onPress={() => {}}
-      className={[
-        "h-9 items-center justify-center rounded-xl px-4",
-        canNext ? "bg-point" : "bg-rooty-300",
-      ].join(" ")}
+    <Button
+      title="다음"
+      size="sm"
+      color="point"
       disabled={!canNext}
-    >
-      <Text className="font-paperSemiBold text-[14px] text-white">다음</Text>
-    </Pressable>
+      onPress={() => { router.push("/add/refine")
+      }}
+      
+    />
   );
 
   const handleRemove = (id: string) => {
@@ -154,12 +155,12 @@ export default function AddPage() {
               <Text className="text-base font-semibold text-rooty-900">
                 목적지 ({draft.destinations.length})
               </Text>
-              <Pressable
+              <Button
+                title="+ 추가"
+                color="point"
+                size="xs"
                 onPress={() => setSearchOpen(true)}
-                className="h-8 justify-center rounded-lg bg-point px-3"
-              >
-                <Text className="text-sm text-white">+ 추가</Text>
-              </Pressable>
+              />
             </View>
 
             {draft.destinations.length === 0 ? (

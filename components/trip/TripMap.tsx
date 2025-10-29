@@ -1,4 +1,4 @@
-// components/trip/PlaceSearchModal.tsx
+// components/trip/TripMap.tsx
 
 import React, {
   useEffect,
@@ -17,6 +17,7 @@ import {
   Region,
 } from "@/components/map/MapUnified";
 import type { Destination } from "@/types/trip";
+import { colors } from "@/lib/theme";
 
 export type TripMapHandle = {
   /** 좌표 중심으로 애니메이션 */
@@ -115,16 +116,23 @@ export default forwardRef<
         initialRegion={initial}
         region={region}
       >
-        {destinations.map((d) => (
-          <Marker
-            key={d.id}
-            coordinate={{ latitude: d.location.lat, longitude: d.location.lng }}
-            // 선택 핀 강조 (지원되면)
-            {...(selectedId === d.id ? { pinColor: "#2563eb" } : {})}
-          />
-        ))}
 
-        {/* ✅ 페이지에서 끄고 켤 수 있음 */}
+        {destinations.map((d) => {
+          const isSelected = selectedId === d.id;
+          return (
+            <Marker
+              key={d.id}
+              coordinate={{
+                latitude: d.location.lat,
+                longitude: d.location.lng,
+              }}
+              pinColor={isSelected ? colors.red200 : colors.point}
+              zIndex={isSelected ? 2 : 1}
+            />
+          );
+        })}
+
+        {/* 페이지에서 끄고 켤 수 있음 */}
         {showPolyline && (
           <Polyline
             coordinates={destinations.map((d) => ({
