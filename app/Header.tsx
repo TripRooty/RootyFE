@@ -17,6 +17,7 @@ type HeaderProps = {
   titleTone?: "brand" | "dark";
   showBack?: boolean;
   backHref?: Href;
+  hideRight?: boolean;
   right?: React.ReactNode;
   searchValue?: string;
   onChangeSearch?: (t: string) => void;
@@ -30,6 +31,7 @@ export default function Header({
   titleTone = "brand", // 기본은 파란색 브랜드 톤
   showBack = false,
   backHref,
+  hideRight=false,
   right,
   searchValue,
   onChangeSearch,
@@ -85,19 +87,25 @@ export default function Header({
               </Text>
             )}
 
-            {variant === "title" && !!title && (
+            {(variant === "title" || (variant === "search" && !!title)) && (
               <Text className={titleClass}>{title}</Text>
             )}
           </View>
 
           <View className="h-10 min-w-[40px] items-end justify-center">
-            {right ?? (
-              <Link href={{ pathname: "/(tab)/profile" }} asChild>
-                <Pressable className="h-9 w-9 items-center justify-center rounded-full bg-main-10">
-                  <UserIcon size={18} color={colors.point} strokeWidth={2.5} />
-                </Pressable>
-              </Link>
-            )}
+            {hideRight
+              ? null
+              : (right ?? (
+                  <Link href={{ pathname: "/(tab)/profile" }} asChild>
+                    <Pressable className="h-9 w-9 items-center justify-center rounded-full bg-main-10">
+                      <UserIcon
+                        size={18}
+                        color={colors.point}
+                        strokeWidth={2.5}
+                      />
+                    </Pressable>
+                  </Link>
+                ))}
           </View>
         </View>
 

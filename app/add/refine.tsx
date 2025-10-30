@@ -59,7 +59,10 @@ export default function RefinePage() {
         showBack
       />
 
-      <ScrollView className="flex-1" contentContainerClassName="pb-8 px-4">
+      <ScrollView
+        className="flex-1 bg-back-10"
+        contentContainerClassName="pb-8 px-4"
+      >
         {/* 1) 주변 관광 명소 추천 */}
         <Card className="mt-5">
           <Section

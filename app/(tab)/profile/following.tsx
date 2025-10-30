@@ -59,7 +59,7 @@ export default function FollowingPage() {
 
   return (
     <>
-      <Header variant="title" title="팔로워" titleTone="brand" showBack right />
+      <Header variant="title" title="팔로잉" titleTone="brand" showBack right />
 
       <FlatList
         style={{ backgroundColor: "#fff" }}

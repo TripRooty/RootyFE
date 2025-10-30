@@ -1,6 +1,5 @@
 // app/(tab)/profile/scrap.tsx
 
-// TODO: 피그마처럼 헤더 고치기
 import React, { useState, useCallback, useMemo } from "react";
 import { View, FlatList, Text, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -72,38 +71,43 @@ export default function ScrapPage() {
     });
   }, [data, sortKey]);
 
-  // 상단 헤더: 왼쪽 라벨 + 오른쪽 정렬 토글
+  // 상단 헤더: 오른쪽 정렬 토글
   const ListHeader = () => (
-    <View className="px-1 pb-2 pt-1">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-[18px] font-paperSemiBold text-rooty-900">
-          스크랩한 여행
-        </Text>
-
-        <View className="flex-row gap-5">
-          {(["recent", "scraped"] as SortKey[]).map((k) => {
-            const active = sortKey === k;
-            const label = k === "recent" ? "최근순" : "스크랩순";
-            return (
-              <Pressable key={k} onPress={() => setSortKey(k)} hitSlop={8}>
-                <Text
-                  className={`font-paperMedium text-[15px] ${
-                    active ? "text-rooty-900" : "text-rooty-300"
-                  }`}
-                >
-                  {label}
-                </Text>
-              </Pressable>
-            );
-          })}
+      <View className="px-1 pb-2 pt-1">
+        <View className="items-end">
+          <View className="flex-row gap-5">
+            {(['recent', 'scraped'] as SortKey[]).map((k) => {
+              const active = sortKey === k;
+              const label = k === 'recent' ? '최근순' : '스크랩순';
+              return (
+                <Pressable
+                  key={k}
+                  onPress={() => setSortKey(k)}
+                  hitSlop={8}
+                  >
+                  <Text
+                    className={`font-paperMedium text-[15px] ${
+                      active ? 'text-rooty-900' : 'text-rooty-300'
+                    }`}>
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
       </View>
-    </View>
-  );
+    );
 
   return (
     <>
-      <Header variant="home" />
+      <Header
+        variant="search" 
+        title="나의 스크랩" 
+        titleTone="brand" 
+        showBack 
+        hideRight 
+      />
       <FlatList
         style={{ backgroundColor: "#fff" }}
         contentContainerStyle={{

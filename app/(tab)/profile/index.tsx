@@ -89,7 +89,6 @@ export default function ProfilePage() {
         className="h-16 w-16 rounded-full"
       />
     ) : (
-      // 헤더의 프로필 플레이스홀더와 같은 톤/아이콘
       <View className="h-16 w-16 items-center justify-center rounded-full bg-main-10">
         <UserIcon size={30} color={colors.point} strokeWidth={2.5} />
       </View>
@@ -108,7 +107,7 @@ export default function ProfilePage() {
   }) => (
     <Card
       onPress={onPress}
-      containerClassName="flex-1" // ✅ 균등폭
+      containerClassName="flex-1" 
       className="mt-0 items-center justify-center py-4"
     >
       <View className="mb-2">{icon}</View>
@@ -156,7 +155,7 @@ export default function ProfilePage() {
                   {PROFILE.email}
                 </Text>
 
-                {/* 🔽 팔로잉 / 팔로워 : 탭 가능 */}
+                {/*  팔로잉 / 팔로워 : 탭 가능 */}
                 <View className="mt-2 flex-row gap-4">
                   <Pressable
                     onPress={() => {
@@ -225,7 +224,7 @@ export default function ProfilePage() {
                 icon={<MapPin size={22} color={colors.rooty600} />}
                 value={STATS.routes}
                 label="여행 루트"
-                onPress={() => {}}
+                onPress={() => {router.push("/(tab)/mytravel")}}
               />
               <StatBox
                 icon={<Bookmark size={22} color={colors.rooty600} />}
