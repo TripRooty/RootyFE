@@ -1,56 +1,16 @@
-import React from "react";
-import { View, Text, Pressable } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Link } from "expo-router";
-import Button from "@/components/ui/Button";
+import { useEffect } from "react";
+import { useRouter } from "expo-router";
+import { useAuth } from "@/providers/AuthProvider";
 
-export default function StartScreen() {
-  const insets = useSafeAreaInsets();
+export default function AppIndexRedirect() {
+  const router = useRouter();
+  const { status } = useAuth();
 
-  return (
-    <SafeAreaView className="flex-1 bg-white">
-      {/* 상단 그라디언트 */}
-      <LinearGradient
-        colors={["#EAF2FF", "#FFFFFF"]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={{ position: "absolute", top: 0, left: 0, right: 0, height: 220 }}
-      />
+  useEffect(() => {
+    if (status === "loading") return;
+    if (status === "signedIn") router.replace("/(tab)/home");
+    else router.replace("/auth");
+  }, [status, router]);
 
-      {/* 전체 영역 분리: 위쪽은 로고 중앙, 아래는 버튼 */}
-      <View className="flex-1 justify-between">
-        {/* 로고 섹션 (세로 중앙 정렬) */}
-        <View className="flex-1 justify-center items-center px-8">
-          <Text className="text-[18px] leading-[26px] text-foreground font-paper text-center">
-            편리한 여행 계획은
-          </Text>
-          <Text className="text-[42px] leading-[60px] text-point mt-1 font-paperBlack text-center pb-1">
-            TripRooty
-          </Text>
-        </View>
-
-        {/* 하단 버튼들 */}
-        <View
-          className="w-full px-5 gap-4"
-          style={{ paddingBottom: insets.bottom + 16 }}
-        >
-          <Button
-            title="시작하기"
-            href="/auth/signup"
-          />
-          <Button 
-            title="로그인 하기"
-            href="/auth/signin"
-            variant="outline"
-          />
-          <Button 
-            title="DEVELOPER DEMOS"
-            href="/(test)/test"
-            variant="outline"
-          />
-        </View>
-      </View>
-    </SafeAreaView>
-  );
+  return null;
 }
