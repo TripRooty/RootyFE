@@ -1,9 +1,21 @@
-import React from 'react';
-import { Tabs, Stack } from 'expo-router';
+import React, { useEffect, useCallback } from 'react';
+import { BackHandler } from 'react-native';
+import { Tabs, usePathname, useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import MenuBar from '@/app/MenuBar';
+import { useAuth } from '@/providers/AuthProvider';
 
 
 export default function TabLayout() {
+  const { status } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status === "signedOut") {
+      router.replace("/");
+    }
+  }, [status, router]);
+
   return (
       <Tabs screenOptions={{ headerShown: false }} tabBar={(p) => <MenuBar {...p} />}>
         <Tabs.Screen name="home" options={{ title: '홈' }} />

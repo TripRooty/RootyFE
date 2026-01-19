@@ -20,9 +20,11 @@ import Card from "@/components/ui/Card";
 import { colors } from "@/lib/theme";
 import TripCard, { TripCardProps } from "@/components/TripCard";
 import { router } from "expo-router";
+import { useAuth } from "@/providers/AuthProvider";
 
 export default function ProfilePage() {
   const insets = useSafeAreaInsets();
+  const { signOut } = useAuth();
 
   const PROFILE = {
     avatar: "",
@@ -73,8 +75,11 @@ export default function ProfilePage() {
   );
 
   const SettingsBtn = (
+    // TODO: 설정 버튼 임시 로그아웃 버튼으로 사용함. 수정 필요.
     <Pressable
-      onPress={() => {}}
+      onPress={() => {
+        signOut().then(() => router.replace("/auth"));
+      }}
       className="h-9 w-9 items-center justify-center rounded-full bg-main-10"
     >
       <Settings size={18} color={colors.point} strokeWidth={2.5} />

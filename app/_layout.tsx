@@ -1,18 +1,26 @@
 import "react-native-reanimated"
-import { Stack } from "expo-router";
-import FontProvider from "../providers/FontProvider";
+import { Slot } from "expo-router";
+import FontProvider from "@/providers/FontProvider";
 import { KeyboardProvider } from "react-native-keyboard-controller";
-import "../global.css"
+import "@/global.css"
+import TRQueryProvider from "@/providers/TRQueryProvider";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { ToastProvider } from "@/providers/ToastProvider";
 
 export default function RootLayout() {
   return (
-    <KeyboardProvider>
-      <FontProvider>
-        <Stack screenOptions={{ 
-          headerShown: false,
-          fullScreenGestureEnabled: true, // ios 스와이프 뒤로가기 
-        }}/>
-      </FontProvider>
-    </KeyboardProvider>
+    <AuthProvider>
+      <ToastProvider>
+        <TRQueryProvider>
+          <KeyboardProvider>
+            <FontProvider>
+              <ToastProvider>
+                <Slot/>
+              </ToastProvider>
+            </FontProvider>
+          </KeyboardProvider>
+        </TRQueryProvider>
+      </ToastProvider>
+    </AuthProvider>
   );
 }

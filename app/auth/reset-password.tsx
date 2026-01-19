@@ -1,16 +1,18 @@
 import React, { useRef, useState, useEffect } from "react";
-import { View, Text, TextInput, Pressable, Platform, Image, useWindowDimensions, Keyboard } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { User, Mail, LockKeyhole, Eye, EyeOff, RectangleEllipsis } from "lucide-react-native";
+import { View, Text, TextInput, Platform, useWindowDimensions, Keyboard } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Mail, LockKeyhole, RectangleEllipsis } from "lucide-react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import Animated from "react-native-reanimated";
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Header from "@/app/Header";
+import { emailSend, emailVerify, resetPassword } from "@/services/api/auth";
+import { BizError } from "@/services/api/dto";
+import { useToast } from "@/providers/ToastProvider";
 
-export default function resetPassword() {
+export default function resetPasswordScreen() {
+  const { showToast } = useToast();
   const insets = useSafeAreaInsets();
   const { height: screenH } = useWindowDimensions();
   const viewport = Math.max(0, screenH - insets.top - insets.bottom);
@@ -34,13 +36,31 @@ export default function resetPassword() {
   const [code, setCode] = useState("");
   const [valid, setValid] = useState(false);
   const [send, setSend] = useState(false);
+  const [remaining, setRemaining] = useState(0);
 
   const codeRef = useRef<TextInput>(null);
   const emailRef = useRef<TextInput>(null);
   const pwRef = useRef<TextInput>(null);
   const pw2Ref = useRef<TextInput>(null);
 
+  const [emailError, setEmailError] = useState("");
+  const [codeError, setCodeError] = useState("");
+  const [pwError, setPwError] = useState("");
+  const [emailLoading, setEmailLoading] = useState(false);
+
   const canChange = (pw !== "") && (pw === pw2) && valid;
+
+  useEffect(() => {
+    if (!send || valid || remaining <= 0) return;
+    const timer = setInterval(() => setRemaining(prev => Math.max(0, prev - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [send, valid, remaining]);
+
+  const formatRemaining = () => {
+    const m = Math.floor(remaining / 60).toString().padStart(2, "0");
+    const s = (remaining % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  };
 
   return (
     <>
@@ -83,27 +103,51 @@ export default function resetPassword() {
                 autoCorrect={false}
                 returnKeyType="next"
                 onSubmitEditing={() => pwRef.current?.focus()}
+                error={emailError}
+                disabled={send}
+                secureHelperSpace
+                rightElement={
+                  <Button
+                    size="xs"
+                    title={send ? "전송 완료" : emailLoading ? "전송 중..." : "전송"}
+                    color={send ? "success" : "point"}
+                    onPress={async () => {
+                      if (send) return;
+                      try {
+                        setEmailLoading(true);
+                        setEmailError("");
+                        const success = await emailSend(email);
+                        if(success) {
+                          setEmailLoading(false);
+                          setCode("");
+                          setValid(false);
+                          setSend(true);
+                          setRemaining(300);
+                          codeRef.current?.focus();
+                        }
+                      } catch (e: any) {
+                        const error = e as BizError;
+                        setEmailError(error.message);
+                        setEmailLoading(false);
+                        // console.error("인증번호 전송 실패", error.message);
+                      }
+                    }}
+                    disabled={email==="" || send}
+                    />
+                }
                 />
             </View>
 
             <View className="h-2" />
 
-            <Button
-              size="sm"
-              title="인증번호 전송"
-              onPress={() => {
-                // TODO: 인증번호 전송
-                setSend(true);
-                codeRef.current?.focus();
-              }}
-              disabled={email===""}
-              />
-
-            <View className="h-4" />
-
             {/* 인증번호 */}
             <View className="gap-2">
-              <Text className="text-[13px] font-paper text-foreground">인증번호 확인</Text>
+              <View className="flex-row gap-2">
+                <Text className="text-[13px] font-paper text-foreground">인증번호 확인</Text>
+                {send && !valid && remaining > 0 ? (
+                  <Text className="text-red-500 font-paper text-[12px]">{formatRemaining()}</Text>
+                ) : null}
+              </View>
               <View className="flex flex-row w-full gap-2">
                 <Input
                   ref={codeRef}
@@ -113,15 +157,30 @@ export default function resetPassword() {
                   placeholder="인증번호를 입력하세요"
                   autoCorrect={false}
                   returnKeyType="next"
-                  disabled={!send}
+                  disabled={!send || valid}
+                  error={codeError}
+                  secureHelperSpace
                   rightElement={
                     <Button
                     size="xs"
                     title="확인"
-                    onPress={() => { 
-                      /* TODO: 인증번호 검증 */
-                      pwRef.current?.focus();
-                      setValid(true)
+                    color={valid ? "success" : "point"}
+                    onPress={ async () => {
+                      try {
+                        const verified = await emailVerify(email, code);
+                        if (verified) {
+                          setValid(true);
+                          setRemaining(0);
+                          pwRef.current?.focus();
+                        } else {
+                          setValid(false);
+                        }
+                      } catch (e: any) {
+                        const error = e as BizError;
+                        setCodeError(error.message)
+                        // console.error("인증번호 확인 실패", error);
+                        setValid(false);
+                      }
                     }}
                     disabled={!send || code === ""}
                     />
@@ -129,9 +188,8 @@ export default function resetPassword() {
                   />
 
               </View>
+              
             </View>
-
-            <View className="h-4" />
 
             {/* 비밀번호 */}
             <View className="gap-2">
@@ -147,10 +205,10 @@ export default function resetPassword() {
                 autoComplete="password"
                 onSubmitEditing={() => pw2Ref.current?.focus()}
                 disabled={!valid}
+                secureHelperSpace
+                error={pwError}
                 />
             </View>
-
-            <View className="h-4" />
 
             {/* 비밀번호 확인 */}
             <View className="gap-2">
@@ -165,6 +223,7 @@ export default function resetPassword() {
                 returnKeyType="done"
                 autoComplete="password"
                 disabled={!valid}
+                secureHelperSpace
                 />
             </View>
           </View>
@@ -174,9 +233,16 @@ export default function resetPassword() {
             <View className="pb-6">
               <Button 
                 title="비밀번호 변경"
-                onPress={() => {
-                  // TODO : 비밀번호 변경
-                  router.replace("/(tab)/home")
+                onPress={async () => {
+                  try {
+                    await resetPassword(email, pw);
+                    showToast({ message: "비밀번호 변경 완료", type: "success" });
+                    router.replace("/");
+                  } catch (e: any) {
+                    const error = e as BizError;
+                    setPwError(error.message)
+                    // console.error("비밀번호 변경 실패", error);
+                  }
                 }}
                 disabled={!canChange}
                 />

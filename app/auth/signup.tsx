@@ -1,13 +1,16 @@
 import React, { useRef, useState, useEffect } from "react";
-import { View, Text, TextInput, Pressable, Platform, Image, useWindowDimensions, Keyboard } from "react-native";
+import { View, Text, TextInput, Platform, useWindowDimensions, Keyboard } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { User, Mail, LockKeyhole, Eye, EyeOff } from "lucide-react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import GoogleButton from "@/components/ui/GoogleButton";
+import { BizError } from "@/services/api/dto";
+import { signup } from "@/services/api/auth";
+import { useAuth } from "@/providers/AuthProvider";
 
 export default function SignupScreen() {
   const insets = useSafeAreaInsets();
@@ -31,9 +34,16 @@ export default function SignupScreen() {
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
 
+  const [nicknameError, setNicknameError] = useState("");
+  const [emailError, setEmailError] = useState("");
+
   const emailRef = useRef<TextInput>(null);
   const pwRef = useRef<TextInput>(null);
   const pw2Ref = useRef<TextInput>(null);
+
+  const isPasswordEqual = pw === "" || pw2 === "" || pw === pw2 ? "" : "비밀번호가 일치하지 않습니다.";
+  const canSubmit = nickname !== "" && email !== "" && pw !== "" && pw2 !== "";
+  const { signIn } = useAuth();
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -78,10 +88,12 @@ export default function SignupScreen() {
                 autoCorrect={false}
                 returnKeyType="next"
                 onSubmitEditing={() => emailRef.current?.focus()}
+                error={nicknameError}
+                secureHelperSpace
               />
             </View>
 
-            <View className="h-4" />
+            {/* <View className="h-4" /> */}
 
             {/* 이메일 */}
             <View className="gap-2">
@@ -96,10 +108,12 @@ export default function SignupScreen() {
                 autoCorrect={false}
                 returnKeyType="next"
                 onSubmitEditing={() => pwRef.current?.focus()}
+                error={emailError}
+                secureHelperSpace
               />
             </View>
 
-            <View className="h-4" />
+            {/* <View className="h-4" /> */}
 
             {/* 비밀번호 */}
             <View className="gap-2">
@@ -114,10 +128,11 @@ export default function SignupScreen() {
                 returnKeyType="next"
                 autoComplete="password"
                 onSubmitEditing={() => pw2Ref.current?.focus()}
+                secureHelperSpace
                 />
             </View>
 
-            <View className="h-4" />
+            {/* <View className="h-4" /> */}
 
             {/* 비밀번호 확인 */}
             <View className="gap-2">
@@ -131,6 +146,8 @@ export default function SignupScreen() {
                 placeholder="비밀번호 확인"
                 returnKeyType="done"
                 autoComplete="password"
+                error={isPasswordEqual}
+                secureHelperSpace
               />
             </View>
           </View>
@@ -140,9 +157,32 @@ export default function SignupScreen() {
             <View className="gap-4">
               <Button 
                 title="회원가입"
-                onPress={() => {
-                  router.replace("/(tab)/home")
+                onPress={async () => {
+                  setEmailError("");
+                  setNicknameError("");
+
+                  if (isPasswordEqual) return;
+
+                  try {
+                    await signup(nickname, email, pw);
+                    await signIn(email, pw);
+                    router.replace('/(tab)/home')
+                  } catch (e) {
+                    const error = e as BizError;
+                    if(error.code === "USER-004"){
+                      setEmailError(error.message);
+                      setNicknameError("");
+                      return;
+                    }
+                    if(error.code === "USER-007"){
+                      setNicknameError(error.message);
+                      setEmailError("");
+                      return;
+                    }
+                    setEmailError(error.message || "회원가입에 실패했습니다.");
+                  }
                 }}
+                disabled={!canSubmit}
               />
               <GoogleButton mode="signup" />
             </View>

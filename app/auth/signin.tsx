@@ -4,24 +4,27 @@ import {
   Text,
   Pressable,
   Platform,
-  Dimensions,
   useWindowDimensions,
-  ScrollView,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Mail, LockKeyhole } from "lucide-react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import Button from "@/components/ui/Button";
 import GoogleButton from "@/components/ui/GoogleButton";
 import Input from "@/components/ui/Input";
+import { BizError } from "@/services/api/dto";
+import { useAuth } from "@/providers/AuthProvider";
 
 export default function SigninScreen() {
   const insets = useSafeAreaInsets();
   const { height: winH } = useWindowDimensions();
   const [email, setEmail] = useState("");
-  const [pw, setPw] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const { signIn } = useAuth();
 
   const isWeb = Platform.OS === "web";
 
@@ -88,6 +91,8 @@ export default function SigninScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="next"
+                error={emailError}
+                secureHelperSpace
               />
             </View>
 
@@ -100,13 +105,15 @@ export default function SigninScreen() {
               <Input
                 icon={LockKeyhole}
                 mode="password"
-                value={pw}
-                onChangeText={setPw}
+                value={password}
+                onChangeText={setPassword}
                 placeholder="비밀번호를 입력하세요"
                 placeholderTextColor="#A3A7B3"
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="done"
+                error={passwordError}
+                secureHelperSpace
               />
             </View>
 
@@ -124,9 +131,27 @@ export default function SigninScreen() {
             <View className="gap-4">
               <Button
                 title="로그인"
-                href="/(tab)/home"
-                onPress={() => {
-                  // TODO: 로그인 처리
+                onPress={async () => {
+                  setEmailError("");
+                  setPasswordError("");
+
+                  try {
+                    await signIn(email, password);
+                    router.replace("/(tab)/home");
+                  } catch (e) {
+                    const error = e as BizError;
+                    if (error.code === "USER-001") {
+                      setEmailError(error.message);
+                      setPasswordError("");
+                      return;
+                    }
+                    if (error.code === "USER-005") {
+                      setPasswordError(error.message);
+                      setEmailError("");
+                      return;
+                    }
+                    setPasswordError(error.message || "로그인에 실패했습니다.");
+                  }
                 }}
               />
 
