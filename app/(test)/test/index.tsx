@@ -10,6 +10,7 @@ export default function TestPage(){
         <View className="gap-2 px-2">
           <Button title="버튼 테스트" href={"/(test)/test/ButtonTest"}/>
           <Button title="인풋 테스트" href={"/(test)/test/InputTest"}/>
+          <Button title="토스트 테스트" href={"/(test)/test/ToastTest"}/>
         </View>
       </ScrollView>
     </SafeAreaView>
