@@ -19,6 +19,11 @@ type Props = Omit<TextInputProps, "editable" | "selectTextOnFocus"> & {
   helperText?: string;
   helperClassName?: string;
 
+  /** 헬퍼/에러 문구 영역을 항상 확보할지 여부 (기본 false) */
+  secureHelperSpace?: boolean;
+  /** secureHelperSpace가 true일 때 헬퍼 영역 최소 높이(px). 기본 18 */
+  helperMinHeight?: number;
+
   autoGrow?: boolean;   // default: true
   minHeight?: number;   // default: 72
   maxHeight?: number;   // default: 200
@@ -38,6 +43,8 @@ const Input = forwardRef<TextInput, Props>(function Input(
     error,
     helperText,
     helperClassName = "",
+    secureHelperSpace = false,
+    helperMinHeight = 10,
     autoGrow = true,
     minHeight = 72,
     maxHeight = 200,
@@ -118,6 +125,12 @@ const Input = forwardRef<TextInput, Props>(function Input(
   // - placeholder만 있을 때도 한 줄은 보장되도록 공백 추가
   const ghostText = (currentText?.length ?? 0) > 0 ? currentText : (rest.placeholder ? rest.placeholder + " " : " ");
 
+  // === 헬퍼/에러 영역 표시 로직 ===
+  const helperMessage = isError ? (errorText ?? "입력을 확인해 주세요.") : helperText;
+  const shouldRenderHelper = secureHelperSpace || isError || showHelper;
+  const helperTextColor = isError ? "text-red-600" : "text-rooty-500";
+  const helperTransparent = !isError && !helperText; // secureHelperSpace로 자리 확보만 하는 경우
+
   return (
     <View className="w-full">
       {/* 컨테이너 */}
@@ -143,7 +156,6 @@ const Input = forwardRef<TextInput, Props>(function Input(
           {/* 유령 텍스트(보이지 않음): 높이 측정용 */}
           {multiline && autoGrow && (
             <Text
-              // 입력과 동일한 폰트/사이즈/lineHeight(웹/네이티브 일치) + 폭 100%
               className={[
                 "font-paper",
                 "text-transparent",
@@ -162,9 +174,10 @@ const Input = forwardRef<TextInput, Props>(function Input(
               onLayout={(e) => {
                 const h = Math.ceil(e.nativeEvent.layout.height);
                 const min = textInputMinHeight || 0;
-                // iOS는 줄바꿈 직후 바로 반영되도록 즉시 채택
                 setInputHeight(prev =>
-                  Platform.OS === "ios" ? Math.max(min, h+INPUT_LINE_HEIGHT) : Math.max(prev, Math.max(min, h+INPUT_LINE_HEIGHT))
+                  Platform.OS === "ios"
+                    ? Math.max(min, h + INPUT_LINE_HEIGHT)
+                    : Math.max(prev, Math.max(min, h + INPUT_LINE_HEIGHT))
                 );
               }}
             >
@@ -187,7 +200,6 @@ const Input = forwardRef<TextInput, Props>(function Input(
                     ...(autoGrow && calculatedHeight ? { height: calculatedHeight } : null),
                   }
                 : undefined,
-              // 폰트/라인하이트를 유령 텍스트와 일치
               { fontSize: INPUT_FONT_SIZE, lineHeight: INPUT_LINE_HEIGHT },
               userStyle,
             ]}
@@ -211,7 +223,6 @@ const Input = forwardRef<TextInput, Props>(function Input(
               onContentSizeChange?.(e);
               if (multiline && autoGrow) {
                 const h = Math.max(0, Math.round(e.nativeEvent.contentSize.height || 0));
-                // 네이티브 contentSize가 더 크면 보정
                 setInputHeight(prev => Math.max(prev, h));
               }
             }}
@@ -244,16 +255,18 @@ const Input = forwardRef<TextInput, Props>(function Input(
         ) : null}
       </View>
 
-      {/* 헬퍼/에러 */}
-      {(isError || showHelper) && (
+      {/* 헬퍼/에러 — secureHelperSpace가 true면 항상 영역 확보 */}
+      {shouldRenderHelper && (
         <Text
           className={[
             "mt-1 text-[12px] leading-[16px]",
-            isError ? "text-red-600" : "text-rooty-500",
+            helperTransparent ? "text-transparent" : helperTextColor,
             helperClassName ?? "",
           ].join(" ")}
+          style={{ minHeight: helperMinHeight }}
+          accessibilityElementsHidden={helperTransparent}
         >
-          {isError ? (errorText ?? "입력을 확인해 주세요.") : helperText}
+          {helperMessage ?? "placeholder"}
         </Text>
       )}
     </View>
