@@ -12,4 +12,6 @@ export const colors = {
   main50: "#A8BEF6",
   main100: "#3557AC",
   scrap100: "#FFD000",
+  red200: "#F74B4B",
+  red100: "#FF8989",
 };

@@ -25,6 +25,25 @@ function fmt(d?: Date | null) {
   return d.toLocaleDateString("ko-KR");
 }
 
+// ✅ 로컬 기준 “자정”으로 정규화
+function normalizeLocal(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+// ✅ 로컬 기준 YYYY-MM-DD
+function toYMDLocal(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+// ✅ 로컬 기준 YYYY-MM-DD → Date(자정)
+function fromYMDLocal(ymd: string) {
+  const [y, m, d] = ymd.split("-").map((n) => parseInt(n, 10));
+  return new Date(y, (m ?? 1) - 1, d ?? 1);
+}
+
 export default function DateRangePicker({
   start,
   end,
@@ -33,16 +52,16 @@ export default function DateRangePicker({
 }: Props) {
   const [open, setOpen] = useState<null | "start" | "end">(null);
   const [temp, setTemp] = useState<Date>(
-    useMemo(() => start ?? new Date(), [start])
+    useMemo(() => normalizeLocal(start ?? new Date()), [start])
   );
 
   const openStart = () => {
-    setTemp(start ?? new Date());
+    setTemp(normalizeLocal(start ?? new Date()));
     setOpen("start");
   };
 
   const openEnd = () => {
-    setTemp(end ?? start ?? new Date());
+    setTemp(normalizeLocal(end ?? start ?? new Date()));
     setOpen("end");
   };
 
@@ -51,23 +70,28 @@ export default function DateRangePicker({
 
   const confirm = () => {
     if (!open) return;
+    const t = normalizeLocal(temp);
+
     if (open === "start") {
-      const newStart = temp;
-      const newEnd = end && end < newStart ? newStart : (end ?? null);
+      const newStart = t;
+      const newEnd =
+        end && normalizeLocal(end) < newStart ? newStart : (end ?? null);
       onChange(newStart, newEnd);
     } else {
-      const newEnd = temp;
-      const newStart = start && newEnd < start ? newEnd : (start ?? null);
+      const newEnd = t;
+      const sNorm = start ? normalizeLocal(start) : null;
+      const newStart = sNorm && newEnd < sNorm ? newEnd : (start ?? null);
       onChange(newStart, newEnd);
     }
     setOpen(null);
   };
+  
 
   const cancel = () => setOpen(null);
 
-  // web용 최소 날짜 제약(종료 선택 시 시작일 이후만)
-  const webMinDateISO =
-    open === "end" && start ? start.toISOString().slice(0, 10) : undefined;
+  // 📌 모든 포맷/제약/하이라이트는 로컬 YMD로 통일
+  const selectedYMD = toYMDLocal(normalizeLocal(temp));
+  const startYMD = start ? toYMDLocal(normalizeLocal(start)) : undefined;
 
   return (
     <View className={["flex-row gap-2", className].join(" ")}>
@@ -91,7 +115,7 @@ export default function DateRangePicker({
         onPress={openEnd}
         className="flex-1 rounded-xl border border-rooty-300 bg-white px-3 py-2"
       >
-        <Text className="mb-0.5 text-[12px]font-paper text-rooty-600">
+        <Text className="mb-0.5 text-[12px] font-paper text-rooty-600">
           마지막 날
         </Text>
         <Text
@@ -101,14 +125,13 @@ export default function DateRangePicker({
         </Text>
       </Pressable>
 
-      {/* 공용 모달 (iOS/Android/web) */}
       {open && (
         <Modal visible animationType="fade" transparent onRequestClose={cancel}>
           <View className="flex-1 bg-black/30">
-            {/* 바깥 딤 탭하면 닫힘 (원치 않으면 이 블록 제거) */}
             <TouchableWithoutFeedback onPress={cancel}>
               <View style={{ position: "absolute", inset: 0 }} />
             </TouchableWithoutFeedback>
+
             <View
               className="mt-auto rounded-t-3xl bg-white p-4"
               style={{ paddingBottom: lift }}
@@ -130,27 +153,30 @@ export default function DateRangePicker({
               </View>
 
               {Platform.OS === "android" ? (
-                // ✅ Android: 네이티브 calendar
                 <DateTimePicker
-                  value={temp}
+                  value={normalizeLocal(temp)}
                   mode="date"
                   display="calendar"
-                  onChange={(_, d) => d && setTemp(d)}
-                  minimumDate={open === "end" && start ? start : undefined}
+                  onChange={(_, d) => d && setTemp(normalizeLocal(d))}
+                  minimumDate={
+                    open === "end" && start ? normalizeLocal(start) : undefined
+                  }
                 />
               ) : (
-                // ✅ iOS & Web: react-native-calendars
                 <Calendar
                   onDayPress={(day) => {
-                    const picked = new Date(day.dateString + "T00:00:00");
-                    setTemp(picked);
+                    setTemp(normalizeLocal(fromYMDLocal(day.dateString)));
                   }}
                   initialDate={
                     (open === "start" ? start : end)
-                      ? fmtISO(open === "start" ? start! : end!)
-                      : fmtISO(temp)
+                      ? toYMDLocal(
+                          normalizeLocal(
+                            open === "start" ? (start as Date) : (end as Date)
+                          )
+                        )
+                      : selectedYMD
                   }
-                  minDate={open === "end" && start ? fmtISO(start) : undefined}
+                  minDate={open === "end" && start ? startYMD : undefined}
                   style={{ borderRadius: 12 }}
                   theme={{
                     textSectionTitleColor: "#94a3b8",
@@ -162,7 +188,7 @@ export default function DateRangePicker({
                     arrowColor: "#2563eb",
                   }}
                   markedDates={{
-                    [fmtISO(temp)]: { selected: true, disableTouchEvent: true },
+                    [selectedYMD]: { selected: true, disableTouchEvent: true },
                   }}
                 />
               )}
@@ -172,9 +198,4 @@ export default function DateRangePicker({
       )}
     </View>
   );
-}
-
-// 헬퍼: Date -> "YYYY-MM-DD"
-function fmtISO(d: Date) {
-  return d.toISOString().slice(0, 10);
 }
