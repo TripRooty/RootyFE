@@ -6,7 +6,6 @@ import {
   Modal,
   Platform,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
   TouchableWithoutFeedback,
@@ -16,10 +15,57 @@ import SearchBar from "@/components/ui/SearchBar";
 import { MapPin } from "lucide-react-native";
 import { colors } from "@/lib/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context"; // ✅ 추가
+import { searchPlaceCache } from "@/services/api/travel";
 
-const IOS_PLACES_KEY = process.env.EXPO_PUBLIC_IOS_PLACES_KEY;
-const IOS_BUNDLE_ID = "com.TripRooty.app";
-const GOOGLE_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY;
+export type PlaceSearchItem = {
+  place_id: string;
+  name: string;
+  formatted_address: string;
+  geometry: {
+    location: {
+      lat: number;
+      lng: number;
+    };
+  };
+};
+
+function normalizeCacheResults(payload: unknown): PlaceSearchItem[] {
+  if (!payload || typeof payload !== "object") return [];
+  const src = payload as any;
+  const candidates: any[] = Array.isArray(src.results)
+    ? src.results
+    : Array.isArray(src.places)
+      ? src.places
+      : [];
+
+  return candidates
+    .map((r) => ({
+      place_id: String(r.place_id ?? r.id ?? ""),
+      name: String(r.name ?? r.displayName?.text ?? r.displayName ?? ""),
+      formatted_address: String(
+        r.formatted_address ?? r.formattedAddress ?? r.vicinity ?? ""
+      ),
+      geometry: {
+        location: {
+          lat:
+            typeof r?.geometry?.location?.lat === "function"
+              ? r.geometry.location.lat()
+              : (r?.geometry?.location?.lat ?? r?.location?.latitude),
+          lng:
+            typeof r?.geometry?.location?.lng === "function"
+              ? r.geometry.location.lng()
+              : (r?.geometry?.location?.lng ?? r?.location?.longitude),
+        },
+      },
+    }))
+    .filter(
+      (item) =>
+        !!item.place_id &&
+        !!item.name &&
+        Number.isFinite(item.geometry.location.lat) &&
+        Number.isFinite(item.geometry.location.lng)
+    );
+}
 
 export default function PlaceSearchModal({
   visible,
@@ -28,7 +74,7 @@ export default function PlaceSearchModal({
 }: {
   visible: boolean;
   onClose: () => void;
-  onPick: (place: any) => void;
+  onPick: (place: PlaceSearchItem) => void;
 }) {
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(false);
@@ -40,102 +86,11 @@ export default function PlaceSearchModal({
 
     setLoading(true);
     try {
-      if (Platform.OS === "web") {
-        const g = (window as any).google;
-        if (!g?.maps?.places) {
-          setResults([]);
-          return;
-        }
-        const svc = new g.maps.places.PlacesService(
-          document.createElement("div")
-        );
-        const req = { query: text, language: "ko" };
-        await new Promise<void>((resolve) => {
-          svc.textSearch(req, (res: any[] = [], status: string) => {
-            if (status === g.maps.places.PlacesServiceStatus.OK) {
-              const normalized = res.map((r: any) => ({
-                place_id: r.place_id,
-                name: r.name,
-                formatted_address: r.formatted_address,
-                geometry: {
-                  location: {
-                    lat:
-                      typeof r?.geometry?.location?.lat === "function"
-                        ? r.geometry.location.lat()
-                        : r?.geometry?.location?.lat,
-                    lng:
-                      typeof r?.geometry?.location?.lng === "function"
-                        ? r.geometry.location.lng()
-                        : r?.geometry?.location?.lng,
-                  },
-                },
-              }));
-              setResults(normalized);
-            } else setResults([]);
-            resolve();
-          });
-        });
-      } else if (Platform.OS === "ios") {
-        if (!IOS_PLACES_KEY) {
-          console.warn("iOS Places API 키가 비었습니다.");
-          setResults([]);
-          return;
-        }
-        const r = await fetch(
-          "https://places.googleapis.com/v1/places:searchText",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Goog-Api-Key": IOS_PLACES_KEY,
-              "X-Goog-FieldMask":
-                "places.id,places.displayName,places.formattedAddress,places.location",
-              "X-Ios-Bundle-Identifier": IOS_BUNDLE_ID,
-            },
-            body: JSON.stringify({ textQuery: text, languageCode: "ko" }),
-          }
-        );
-        const data = await r.json();
-        if (data.error) {
-          console.error("Places v1 error", data.error);
-          setResults([]);
-          return;
-        }
-        const normalized = (data.places ?? []).map((p: any) => ({
-          place_id: p.id,
-          name: p.displayName?.text ?? p.displayName,
-          formatted_address: p.formattedAddress,
-          geometry: {
-            location: { lat: p.location?.latitude, lng: p.location?.longitude },
-          },
-        }));
-        setResults(normalized);
-      } else {
-        const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(text)}&language=ko&key=${GOOGLE_KEY}`;
-        const r = await fetch(url);
-        const json = await r.json();
-        if (json.status === "OK") {
-          const normalized = (json.results ?? []).map((r: any) => ({
-            place_id: r.place_id,
-            name: r.name,
-            formatted_address: r.formatted_address,
-            geometry: {
-              location: {
-                lat: r.geometry.location.lat,
-                lng: r.geometry.location.lng,
-              },
-            },
-          }));
-          setResults(normalized);
-        } else {
-          console.error(
-            "Google Places API Error:",
-            json.status,
-            json.error_message
-          );
-          setResults([]);
-        }
-      }
+      const cache = await searchPlaceCache(text.trim());
+      const parsed = JSON.parse(cache.responseJson || "{}");
+      setResults(normalizeCacheResults(parsed));
+    } catch {
+      setResults([]);
     } finally {
       setLoading(false);
     }
